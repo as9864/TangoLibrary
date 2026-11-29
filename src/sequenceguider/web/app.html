@@ -176,6 +176,87 @@ mark { background: #ffe58a; color: #1d1d1f; border-radius: 3px; }
 .doc .props { font-size: .85rem; color: var(--muted); margin-bottom: 8px; }
 .kindbar { margin-top: -4px; }
 dl.gloss dt { font-weight: 700; margin-top: 8px; } dl.gloss dd { margin: 0; }
+/* review + practica */
+nav.main .count { font-size: .7rem; font-weight: 800; border-radius: 999px; padding: 0 6px; margin-left: 4px; background: var(--warn); color: #fff; vertical-align: 1px; }
+.today { display:grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+@media (max-width: 800px) { .today { grid-template-columns: 1fr; } }
+.clip video, .clip .yt { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 10px; display:block; }
+.clip .yt iframe { width: 100%; height: 100%; border: 0; border-radius: 10px; }
+.clip audio { width: 100%; display:block; }
+.eyebrow { font-size: .75rem; font-weight: 800; letter-spacing: .04em; color: var(--accent); text-transform: uppercase; }
+.bigpoint { font-size: 1.25rem; font-weight: 800; line-height: 1.35; margin: 6px 0; }
+.rv-card { max-width: 760px; margin: 0 auto; }
+.rv-progress { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 4px 0 14px; }
+.rv-progress > div { height: 100%; background: var(--accent); }
+.rv-hidden { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; margin-top: 12px; }
+.answer { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.answer button { padding: 12px; font-weight: 700; font-size: 1rem; }
+.answer.four { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.answer.four button { padding: 10px 4px; font-size: .95rem; }
+.answer .r-again { border-color: var(--warn); color: var(--warn); }
+.answer .r-hard { border-color: #b8860b; color: #b8860b; }
+.answer .r-good { background: var(--ok); border-color: var(--ok); color: #fff; }
+.answer .r-easy { background: var(--accent); border-color: var(--accent); color: #fff; }
+.answer .no { border-color: var(--warn); color: var(--warn); }
+.answer .yes { background: var(--ok); border-color: var(--ok); color: #fff; }
+.chip.hot { border-color: var(--warn); color: var(--warn); font-weight: 700; background: none; }
+.feel { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 1px 9px; border: 1px solid var(--line); white-space: nowrap; }
+.feel.good { color: var(--ok); border-color: var(--ok); } .feel.confusing { color: var(--warn); border-color: var(--warn); }
+.pitem { display:grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.pitem input.note { grid-column: 1 / -1; }
+.feelpick { display:inline-flex; border:1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.feelpick button { border: none; border-radius: 0; padding: 4px 9px; font-size: .82rem; }
+.feelpick button.on.good { background: var(--ok); color: #fff; } .feelpick button.on.ok { background: var(--fg); color: var(--bg); }
+.feelpick button.on.confusing { background: var(--warn); color: #fff; }
+dialog.wide { width: min(680px, calc(100vw - 32px)); }
+.pr { display:flex; flex-direction: column; gap: 8px; }
+.pr .items { display:flex; flex-direction: column; gap: 4px; }
+.pr .it { display:flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.next { border-left: 3px solid var(--accent); padding: 4px 10px; white-space: pre-wrap; }
+.figpick button.fig { border-radius: 999px; padding: 3px 10px; font-size: .85rem; }
+.figpick button.fig.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* chapter clips */
+.chap { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--card); }
+.chap.now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.chap .num { width: 24px; height: 24px; border-radius: 99px; display:inline-flex; align-items:center; justify-content:center; background: var(--fg); color: var(--bg); font-size: .8rem; font-weight: 800; flex: none; }
+.chap .cpoint { font-weight: 700; font-size: 1.02rem; margin: 8px 0 2px; }
+.quiz { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 10px; }
+.chap.ended .quiz { animation: pulse 1.2s ease 2; }
+@keyframes pulse { 50% { background: color-mix(in srgb, var(--accent) 10%, transparent); } }
+.quiz .choices { display:flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.quiz .choices button { text-align: left; padding: 8px 10px; white-space: normal; }
+.quiz .choices button.right { border-color: var(--ok); background: var(--ok); color: #fff; opacity: 1; }
+.quiz .choices button.wrong { border-color: var(--warn); color: var(--warn); opacity: 1; }
+.quiz .explain { margin-top: 8px; }
+.quiz .ok { color: var(--ok); font-weight: 700; } .quiz .warn { color: var(--warn); font-weight: 700; }
+/* daily goal + streak */
+.bar nav.main { overflow-x: auto; scrollbar-width: none; }
+.streak-chip { margin-left: auto; display:inline-flex; align-items:center; gap: 6px; text-decoration:none; font-weight: 800; font-size: .9rem;
+               border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px 3px 4px; white-space: nowrap; background: var(--card); }
+.streak-chip .ring { --p: 0; width: 22px; height: 22px; border-radius: 50%; display:inline-flex; align-items:center; justify-content:center; font-size: .75rem;
+                     background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+.streak-chip .ring > span { width: 16px; height: 16px; border-radius: 50%; background: var(--card); display:inline-flex; align-items:center; justify-content:center; }
+.streak-chip.met .ring { background: var(--ok); } .streak-chip.met .ring > span { background: var(--ok); color: #fff; }
+.streak-chip.risk { border-color: var(--warn); }
+.goal { display:grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; margin-bottom: 14px; }
+.goal .flame { font-size: 2rem; line-height: 1; text-align: center; min-width: 64px; }
+.goal .flame b { display:block; font-size: 1.5rem; } .goal .flame .small { display:block; }
+.goal .flame.off { filter: grayscale(1); opacity: .6; }
+.goal .meter { height: 10px; margin: 6px 0; }
+.goal .meter > div { transition: width .4s; background: var(--accent); }
+.goal.met .meter > div { background: var(--ok); }
+.week { display:flex; gap: 6px; margin-top: 6px; }
+.week .d { flex: 1; text-align: center; font-size: .72rem; color: var(--muted); }
+.week .d i { display:block; height: 22px; border-radius: 6px; margin-bottom: 2px; background: var(--line); font-style: normal; line-height: 22px; font-size: .8rem; }
+.week .d.met i { background: var(--ok); color: #fff; } .week .d.frozen i { background: #7fb4e6; color: #fff; }
+.week .d.now i { outline: 2px solid var(--accent); outline-offset: -2px; background: none; }
+.week .d.now.met i { background: var(--ok); outline: none; }
+.goal-risk { border-left: 3px solid var(--warn); padding: 6px 10px; margin-top: 8px; font-size: .9rem; }
+.goal details { grid-column: 1 / -1; font-size: .88rem; }
+.goal details summary { cursor: pointer; color: var(--muted); }
+.goal details .row { margin-top: 8px; gap: 8px 14px; }
+.goal details select, .goal details input[type=time] { width: auto; }
+@media (max-width: 520px) { .streak-chip { padding-right: 8px; } .streak-chip .lbl { display:none; } }
 /* brand, home, about */
 .brand { display:inline-flex; align-items:center; gap: 7px; }
 .brand .logo { width: 20px; height: 20px; }
@@ -215,7 +296,8 @@ a.btn:hover { border-color: var(--muted); }
 <header class="top">
   <div class="bar">
     <a class="brand" href="#/"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4z" fill="currentColor"/><path d="M15.6 5.2l3.8-1.1 4.4 15.4-3.8 1.1z" fill="var(--accent)"/></svg>TangoLibrary</a>
-    <nav class="main"><a href="#/" data-nav="home">홈</a><a href="#/library" data-nav="library">배우기</a><a href="#/records" data-nav="records">기록</a><a href="#/about" data-nav="about">소개</a></nav>
+    <nav class="main"><a href="#/" data-nav="home">홈</a><a href="#/library" data-nav="library">배우기</a><a href="#/review" data-nav="review">복습<span class="count" id="rv-count" hidden></span></a><a href="#/practica" data-nav="practica">쁘락</a><a href="#/records" data-nav="records">기록</a><a href="#/about" data-nav="about">소개</a></nav>
+    <a class="streak-chip" id="streak-chip" href="#/" title="오늘 목표와 연속 기록" hidden></a>
   </div>
   <div id="lesson-bar"></div>
 </header>
@@ -286,13 +368,39 @@ a.btn:hover { border-color: var(--muted); }
     </div>
   </form>
 </dialog>
+<dialog id="pr-dialog" class="wide">
+  <form method="dialog" id="pr-form">
+    <h2 style="margin-top:0" id="pr-title">쁘락 기록</h2>
+    <div class="row">
+      <div style="flex:1; min-width:130px"><label class="field" for="pr-day">날짜</label><input type="date" id="pr-day" required></div>
+      <div style="flex:2; min-width:160px"><label class="field" for="pr-place">장소</label><input id="pr-place" list="pr-places" maxlength="80" placeholder="어느 쁘락?"></div>
+      <div style="flex:1; min-width:100px"><label class="field" for="pr-min">시간 (분)</label><input type="number" id="pr-min" min="1" max="1440" placeholder="선택"></div>
+    </div>
+    <label class="field" for="pr-partners">같이 춘 사람</label>
+    <input id="pr-partners" maxlength="200" placeholder="쉼표로 구분 (선택)">
+    <label class="field">연습한 것 <span class="muted small">눌러서 추가하고, 어땠는지 골라 주세요</span></label>
+    <div class="figpick" id="pr-figs"></div>
+    <div class="row" style="margin-top:6px; flex-wrap:nowrap"><input id="pr-free" placeholder="직접 적기: 예) 아브라소, 음악 해석, 론다에서 공간" maxlength="120"><button type="button" id="pr-free-add" style="white-space:nowrap">추가</button></div>
+    <div id="pr-items"></div>
+    <label class="field" for="pr-note">전체 메모</label>
+    <textarea id="pr-note" placeholder="오늘 느낀 것, 들은 피드백"></textarea>
+    <label class="field" for="pr-next">다음 쁘락에서 해볼 것</label>
+    <textarea id="pr-next" placeholder="다음에 가기 전에 여기서 다시 볼 수 있어요"></textarea>
+    <datalist id="pr-places"></datalist>
+    <div class="error" id="pr-error"></div>
+    <div class="row" style="justify-content:flex-end; margin-top: 14px">
+      <button type="button" id="pr-cancel">취소</button>
+      <button class="primary" id="pr-save">저장</button>
+    </div>
+  </form>
+</dialog>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const view = $('#view'), lessonBar = $('#lesson-bar');
-const state = { lessons: [], checks: {}, sessions: [], jobs: [], categories: [] };
+const state = { lessons: [], checks: {}, sessions: [], jobs: [], categories: [], review: null, practicas: [], figures: [], daily: null };
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
@@ -307,8 +415,13 @@ async function api(path, opts = {}) {
 }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
 async function load() {
-  [state.lessons, state.checks, state.sessions] = await Promise.all([api('/api/lessons'), api('/api/checks'), api('/api/sessions')]);
-  if (!state.categories.length) state.categories = await api('/api/categories');
+  [state.lessons, state.checks, state.sessions, state.practicas, state.review, state.daily] = await Promise.all([
+    api('/api/lessons'), api('/api/checks'), api('/api/sessions'), api('/api/practicas'), api('/api/review?day=' + today()),
+    api('/api/daily?day=' + today())]);
+  goalChip();
+  if (!reminderTimer) scheduleReminder();
+  if (!state.categories.length) [state.categories, state.figures] = await Promise.all([api('/api/categories'), api('/api/figures')]);
+  reviewBadge();
 }
 const catName = id => state.categories.find(c => c.id === id)?.name_ko || id;
 const catChips = ids => ids.map(c => `<span class="chip cat">${esc(catName(c))}</span>`).join('');
@@ -713,7 +826,7 @@ $('#media-form').onsubmit = async e => {
 // ---------------------------------------------------------------- notes (sequenceguider notes)
 const KINDS = { correction: '교정', principle: '원리', technique: '테크닉', connection: '연결·아브라소', musicality: '음악성', exercise: '연습법', other: '기타' };
 const ROLE_KO = { leader: '리더', follower: '팔로워' };
-let notesTimer = null;
+let notesTimer = null, seekTo = null;  // seekTo: where the notes view starts, from #/lesson/...?t=
 function youtubeId(url) { const m = /(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{6,})/.exec(url || ''); return m ? m[1] : null; }
 function loadYouTubeApi() {
   if (window.YT?.Player) return Promise.resolve();
@@ -734,18 +847,21 @@ function vttFrom(segments) {  // Korean subtitles on the <video> itself, built f
 async function renderNotes(lesson, item) {
   const base = mediaBase(lesson, item);
   view.innerHTML = `<main><div class="panel empty muted">노트 불러오는 중...</div></main>`;
-  let notes, tr;
+  let notes, tr, chap;
   try {
-    [notes, tr] = await Promise.all([fetch(base + '/notes.json').then(r => r.json()),
-                                     fetch(base + '/transcript.json').then(r => r.ok ? r.json() : { segments: [] })]);
+    [notes, tr, chap] = await Promise.all([fetch(base + '/notes.json').then(r => r.json()),
+                                     fetch(base + '/transcript.json').then(r => r.ok ? r.json() : { segments: [] }),
+                                     api(`/api/lessons/${encodeURIComponent(lesson.id)}/media/${encodeURIComponent(item.id)}/chapters`).catch(() => null)]);
   } catch (e) { view.innerHTML = `<main><div class="panel error">노트를 읽지 못했어요: ${esc(e.message)}</div></main>`; return; }
   if (currentLesson !== lesson || currentMedia !== item) return;  // navigated away meanwhile
   const segs = tr.segments || [], hasKo = segs.some(s => s.ko), kp = notes.key_points || [];
   const playable = item.kind === 'video' || item.kind === 'audio';
   const ytId = !playable && youtubeId(item.src || notes.source_url);
-  const tabs = [['points', `핵심 ${kp.length || ''}`], ['flow', '흐름'], ['transcript', '자막'], ['practice', '연습·용어']];
-  let tab = store.get('sg.notesTab') || (kp.length ? 'points' : 'transcript');
-  if (!kp.length && tab !== 'transcript') tab = 'transcript';
+  const CH = chap?.chapters || [], qres = chap?.results || {};
+  const tabs = [...(CH.length ? [['chapters', `챕터 ${CH.length}`]] : []), ['points', `핵심 ${kp.length || ''}`], ['flow', '흐름'], ['transcript', '자막'], ['practice', '연습·용어']];
+  let tab = store.get('sg.notesTab') || (CH.length ? 'chapters' : kp.length ? 'points' : 'transcript');
+  if (tab === 'chapters' && !CH.length) tab = kp.length ? 'points' : 'transcript';
+  if (!kp.length && !['transcript', 'chapters'].includes(tab)) tab = 'transcript';
   const lang = { ko: '한국어', es: '스페인어', en: '영어' }[notes.language] || notes.language || '';
   const speakers = notes.speakers || [];
   const whoTag = name => name ? `<span class="who" style="--h:${[210, 340, 140, 30, 270][Math.max(0, speakers.findIndex(p => p.name === name)) % 5]}">${esc(name)}</span>` : '';
@@ -771,7 +887,8 @@ async function renderNotes(lesson, item) {
   </div>`;
 
   // -- player: <video> for local files, the YouTube player for links
-  let player = { seek() {}, time: () => 0 };
+  let player = { seek() {}, time: () => 0, pause() {} };
+  let clipEnd = null;  // playing one chapter clip: stop at its end and show its quiz
   const video = $('#nv-video');
   if (video) {
     if (hasKo) {
@@ -780,12 +897,14 @@ async function renderNotes(lesson, item) {
                              src: URL.createObjectURL(new Blob([vttFrom(segs)], { type: 'text/vtt' })) });
       video.append(track);
     }
-    player = { seek(t) { video.currentTime = t; video.play().catch(() => {}); }, time: () => video.currentTime };
+    player = { seek(t) { video.currentTime = t; video.play().catch(() => {}); }, time: () => video.currentTime, pause() { video.pause(); } };
+    if (seekTo) { const t = seekTo; video.addEventListener('loadedmetadata', () => { video.currentTime = t; }, { once: true }); }
   } else if (ytId) {
+    const start = seekTo ? Math.floor(seekTo) : 0;
     loadYouTubeApi().then(() => {
       if (!$('#nv-yt')) return;
-      const yt = new YT.Player('nv-yt', { videoId: ytId, playerVars: { rel: 0, playsinline: 1 } });
-      player = { seek(t) { yt.seekTo?.(t, true); yt.playVideo?.(); }, time: () => yt.getCurrentTime?.() || 0 };
+      const yt = new YT.Player('nv-yt', { videoId: ytId, playerVars: { rel: 0, playsinline: 1, ...(start ? { start } : {}) } });
+      player = { seek(t) { yt.seekTo?.(t, true); yt.playVideo?.(); }, time: () => yt.getCurrentTime?.() || 0, pause() { yt.pauseVideo?.(); } };
     });
   }
   const timeBtn = t => `<button class="tbtn" data-t="${t}" title="여기부터 재생">${fmtHMS(t)}</button>`;
@@ -795,7 +914,28 @@ async function renderNotes(lesson, item) {
   };
 
   const pane = $('#nv-pane');
+  const quizHtml = (c, i) => {
+    const q = c.quiz, r = qres[c.id];
+    if (!q) return `<div class="small muted" style="margin-top:8px">${chap.source === 'auto' ? '이 클립은 핵심 정리가 없어 퀴즈가 없어요.' : ''}</div>`;
+    return `<div class="quiz" data-quiz="${i}"><div class="q"><b>Q.</b> ${esc(q.question)}${r ? ` <span class="small ${r.correct ? 'ok' : 'warn'}">지난번 ${r.correct ? '맞힘 ✓' : '틀림'}</span>` : ''}</div>
+      <div class="choices">${q.choices.map((t, j) => `<button data-q="${i}" data-c="${j}">${esc(t)}</button>`).join('')}</div><div class="explain small" hidden></div></div>`;
+  };
   const panes = {
+    chapters() {
+      const done = CH.filter(c => qres[c.id]?.correct).length, quizzes = CH.filter(c => c.quiz).length;
+      return `<div class="small muted" style="margin-bottom:8px">긴 레슨을 동작 단위 클립 ${CH.length}개로 나눴어요. 클립을 보고, 한 줄을 읽고, 퀴즈를 풀어 보세요.
+          ${quizzes ? ` · 퀴즈 <b>${done}/${quizzes}</b> 맞힘` : ''}</div>
+        ${chap.source === 'auto' ? `<div class="notice small" style="margin-bottom:10px">레슨 흐름으로 자동으로 나눈 챕터예요. 터미널에서 <code>tangolibrary chapters &lt;데이터 폴더&gt;/${esc(lesson.id)}</code>를 실행하면 Claude가 동작 단위로 다시 나누고 클립마다 퀴즈를 만들어요.</div>` : ''}
+        ${CH.map((c, i) => `<div class="chap" data-chap="${i}">
+          <div class="row between"><div class="row" style="gap:8px"><span class="num">${i + 1}</span><b>${esc(c.title)}</b></div>
+            <span class="small muted">${fmtHMS(c.start)}~${fmtHMS(c.end)} · ${Math.max(1, Math.round((c.end - c.start) / 60))}분</span></div>
+          ${c.figures?.length ? `<div class="chips" style="margin-top:6px">${c.figures.map(k => `<span class="chip">${esc((c.figure_names || {})[k] || figName(k))}</span>`).join('')}</div>` : ''}
+          <div class="cpoint">${esc(c.point)}</div>${c.detail ? `<div class="small">${esc(c.detail)}</div>` : ''}
+          <div class="row" style="margin-top:8px"><button class="primary" data-clip="${i}">▶ 클립 보기</button>
+            ${c.key_points?.length > 1 ? `<span class="small muted">핵심 ${c.key_points.length}개 포함</span>` : ''}</div>
+          ${quizHtml(c, i)}
+        </div>`).join('')}`;
+    },
     points() {
       if (!kp.length) return `<div class="notice">${notes.incomplete ? `핵심 정리를 끝내지 못했어요: ${esc(notes.incomplete)}<br>` : '아직 핵심 정리가 없어요. '}
         ANTHROPIC_API_KEY를 설정하고 <code>tangolibrary notes</code>를 다시 실행하면 받아쓴 자막을 그대로 써서 정리해요.</div>`;
@@ -837,6 +977,32 @@ async function renderNotes(lesson, item) {
     pane.innerHTML = panes[k]();
     pane.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { store.set('sg.notesKind', b.dataset.kind); show('points'); });
     pane.querySelectorAll('[data-check]').forEach(c => c.onchange = () => SG.setCheck(c.dataset.check, c.checked));
+    pane.querySelectorAll('[data-clip]').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const c = CH[+b.dataset.clip];
+      clipEnd = c.end; player.seek(c.start);
+      if (window.innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    pane.querySelectorAll('[data-q]').forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      const i = +b.dataset.q, c = CH[i], box = b.closest('.quiz');
+      if (box.classList.contains('answered')) return;
+      try {
+        const r = await api('/api/chapters/quiz', { method: 'POST', body: { lesson: lesson.id, media: item.id, chapter: c.id, choice: +b.dataset.c, day: today() } });
+        box.classList.add('answered');
+        box.querySelectorAll('[data-c]').forEach(x => { x.disabled = true; x.classList.toggle('right', +x.dataset.c === r.answer); });
+        if (!r.correct) b.classList.add('wrong');
+        const ex = box.querySelector('.explain');
+        ex.hidden = false;
+        ex.innerHTML = `<b>${r.correct ? '정답이에요 ✓' : '아쉬워요. 정답은 초록색이에요.'}</b> ${esc(r.explain || '')}
+          ${CH[i + 1] ? ` <button class="link" data-next="${i + 1}">다음 클립 ▶</button>` : ' <span class="muted">마지막 클립이에요 🎉</span>'}`;
+        qres[c.id] = { correct: r.correct, day: today(), tries: (qres[c.id]?.tries || 0) + 1 };
+        activity.bump(15);
+        const nx = ex.querySelector('[data-next]');
+        if (nx) nx.onclick = ev => { ev.stopPropagation(); const n = CH[+nx.dataset.next]; clipEnd = n.end; player.seek(n.start);
+          pane.querySelector(`.chap[data-chap="${nx.dataset.next}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+      } catch (err) { toast('저장하지 못했어요: ' + err.message); }
+    });
     const q = $('#tr-q');
     if (q) {
       const lines = [...pane.querySelectorAll('.line')];
@@ -861,7 +1027,7 @@ async function renderNotes(lesson, item) {
   show(tab);
 
   // follow playback: highlight the line / section being said now
-  let lastLine = -1, lastSec = -1;
+  let lastLine = -1, lastSec = -1, lastChap = -1;
   clearInterval(notesTimer);
   notesTimer = setInterval(() => {
     if (!document.body.contains(pane)) return clearInterval(notesTimer);
@@ -887,6 +1053,19 @@ async function renderNotes(lesson, item) {
         }
       }
       lastLine = i;
+    }
+    if (clipEnd != null && t >= clipEnd) {  // the chapter clip is over: stop, and bring up its quiz
+      player.pause();
+      const i = CH.findIndex(c => c.end === clipEnd);
+      clipEnd = null;
+      const card = pane.querySelector(`.chap[data-chap="${i}"]`);
+      if (card) { card.classList.add('ended'); (card.querySelector('.quiz') || card).scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
+    const ci = CH.findIndex(c => t >= c.start && t < c.end);
+    if (ci !== lastChap) {
+      pane.querySelector('.chap.now')?.classList.remove('now');
+      pane.querySelector(`.chap[data-chap="${ci}"]`)?.classList.add('now');
+      lastChap = ci;
     }
     const sec = (notes.sections || []).findIndex(s => t >= s.start && t < s.end);
     if (sec !== lastSec) {
@@ -970,6 +1149,7 @@ function renderRecords() {
   lessonBar.innerHTML = ''; currentLesson = null;
   const S = state.sessions, names = figureNames();
   const byDay = {}; S.forEach(s => { byDay[s.day] = (byDay[s.day] || 0) + s.minutes; });
+  state.practicas.forEach(p => { byDay[p.day] = (byDay[p.day] || 0) + (p.minutes || 60); });  // a practica night counts as practice
   const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 6);
   const weekKey = new Date(weekAgo.getTime() - weekAgo.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const weekMin = S.filter(s => s.day >= weekKey).reduce((a, s) => a + s.minutes, 0);
@@ -1028,6 +1208,344 @@ function renderRecords() {
   });
 }
 
+// ---------------------------------------------------------------- daily goal, streak, freezes, reminder
+// Study time is counted while the page is in front and the learner is studying: on the review,
+// lesson and home (today's clip) pages, with a video playing or a click/key/scroll in the last minute.
+const activity = (() => {
+  let pending = 0, lastInput = Date.now(), sending = false;
+  const studying = () => { const h = location.hash || '#/';
+    return h === '#/' || h.startsWith('#/review') || h.startsWith('#/lesson/') || h.startsWith('#/practica'); };
+  const playing = () => [...document.querySelectorAll('video, audio')].some(v => !v.paused && !v.ended);
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
+  addEventListener('message', e => { if (String(e.origin).includes('youtube')) lastInput = Date.now(); });  // the YouTube player talks while playing
+  async function flush() {
+    if (sending || pending < 1) return;
+    const seconds = Math.min(300, Math.round(pending)); pending -= seconds; sending = true;
+    const was = state.daily?.met;
+    try {
+      state.daily = await api('/api/activity', { method: 'POST', body: { day: today(), seconds } });
+      goalChip(); refreshGoalPanels();
+      if (!was && state.daily.met) toast(`🔥 오늘 목표 달성! 연속 ${state.daily.streak}일`);
+    } catch (e) { pending += seconds; }
+    sending = false;
+  }
+  setInterval(() => {
+    if (document.visibilityState !== 'visible' || !studying()) return;
+    if (playing() || Date.now() - lastInput < 60000) pending += 5;
+    if (pending >= 30) flush();
+  }, 5000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  return { bump(sec) { pending += sec; flush(); }, flush };
+})();
+
+function goalChip() {
+  const el = $('#streak-chip'), d = state.daily;
+  if (!el || !d) return;
+  const pct = Math.min(100, Math.round(100 * d.minutes / d.goal));
+  el.hidden = false;
+  el.className = 'streak-chip' + (d.met ? ' met' : d.at_risk ? ' risk' : '');
+  el.title = d.met ? `오늘 목표 달성 · 연속 ${d.streak}일` : `오늘 ${fmtMin(d.minutes)}/${d.goal}분 · 연속 ${d.streak}일`;
+  el.innerHTML = `<span class="ring" style="--p:${pct}"><span>${d.met ? '✓' : ''}</span></span>🔥 ${d.streak}<span class="lbl">일</span>`;
+}
+const fmtMin = m => m < 1 ? (m > 0 ? '1분 미만' : '0') : String(Math.floor(m));
+function goalPanel() {
+  const d = state.daily;
+  if (!d) return '';
+  const pct = Math.min(100, Math.round(100 * d.minutes / d.goal));
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const week = d.week.map(w => `<div class="d ${w.state === 'today' ? '' : w.state}${w.day === d.day ? ' now' : ''}" title="${w.day} · ${fmtMin(w.minutes)}분">
+      <i>${w.state === 'met' ? '✓' : w.state === 'frozen' ? '🧊' : ''}</i>${DOW[new Date(w.day + 'T00:00').getDay()]}</div>`).join('');
+  const risk = d.at_risk ? `<div class="goal-risk">오늘 ${fmtMin(d.left) === '0' ? '조금' : Math.ceil(d.left) + '분'}만 더 하면 연속 ${d.streak}일이 이어져요.
+      ${d.protected ? `<span class="muted">못 하면 프리즈 1개가 대신 지켜 줘요 (남은 프리즈 ${d.freezes}개).</span>` : '<b>오늘 못 하면 연속 기록이 끊겨요.</b>'}
+      ${state.review?.queue.length ? ` <a href="#/review">복습 ${Math.min(10, state.review.queue.length)}개 하기 →</a>` : ''}</div>` : '';
+  const notify = 'Notification' in window;
+  return `<section class="panel goal${d.met ? ' met' : ''}" data-goal>
+    <div class="flame${d.streak ? '' : ' off'}">🔥<b>${d.streak}</b><span class="small muted">일 연속</span></div>
+    <div>
+      <div class="row between"><b>${d.met ? '오늘 목표 달성 ✓' : `오늘 목표 ${d.goal}분`}</b>
+        <span class="small muted">${fmtMin(d.minutes)} / ${d.goal}분 · 🧊 프리즈 ${d.freezes}개${d.best > d.streak ? ` · 최고 ${d.best}일` : ''}</span></div>
+      <div class="meter"><div style="width:${pct}%"></div></div>
+      <div class="week">${week}</div>
+      ${risk}
+    </div>
+    <details><summary>목표·알림 설정</summary>
+      <div class="row">
+        <label class="row" style="gap:6px">하루 목표 <select data-goal-min>${d.choices.map(m => `<option value="${m}" ${m === d.goal ? 'selected' : ''}>${m}분</option>`).join('')}</select></label>
+        <label class="row" style="gap:6px">알림 시간 <input type="time" data-goal-rem value="${esc(d.reminder)}"></label>
+        ${notify ? `<label class="row" style="gap:6px"><input type="checkbox" data-goal-notify style="width:auto" ${store.get('sg.notify') === '1' && Notification.permission === 'granted' ? 'checked' : ''}>브라우저 알림 받기</label>` : ''}
+      </div>
+      <p class="small muted" style="margin:8px 0 0">복습하기, 레슨 영상 보기, 연습·쁘락 기록이 모두 목표 시간에 들어가요.
+        ${d.freeze_every}일 연속으로 목표를 채울 때마다 프리즈가 1개 생기고(최대 ${d.freeze_max}개), 하루 빠지면 자동으로 쓰여요.
+        알림은 이 화면이 브라우저에 열려 있을 때, 알림 시간까지 목표를 못 채웠으면 한 번 울려요.</p>
+    </details>
+  </section>`;
+}
+function bindGoalPanel(root = view) {
+  root.querySelectorAll('[data-goal-min]').forEach(sel => sel.onchange = async () => {
+    try { state.daily = await api('/api/daily', { method: 'PUT', body: { day: today(), goal: +sel.value } }); goalChip(); refreshGoalPanels(); toast(`하루 목표를 ${sel.value}분으로 바꿨어요`); }
+    catch (e) { toast(e.message); }
+  });
+  root.querySelectorAll('[data-goal-rem]').forEach(inp => inp.onchange = async () => {
+    try { state.daily = await api('/api/daily', { method: 'PUT', body: { day: today(), reminder: inp.value } }); scheduleReminder(); toast(inp.value ? `${inp.value}에 알려 드릴게요` : '알림을 껐어요'); }
+    catch (e) { toast(e.message); }
+  });
+  root.querySelectorAll('[data-goal-notify]').forEach(cb => cb.onchange = async () => {
+    if (cb.checked && Notification.permission !== 'granted') {
+      const p = await Notification.requestPermission().catch(() => 'denied');
+      if (p !== 'granted') { cb.checked = false; toast('브라우저에서 알림이 막혀 있어요'); return; }
+    }
+    store.set('sg.notify', cb.checked ? '1' : '0'); scheduleReminder();
+  });
+}
+function refreshGoalPanels() {
+  document.querySelectorAll('[data-goal]').forEach(el => {
+    if (el.querySelector('details[open]')) return;  // don't close the settings under the learner's hand
+    const t = document.createElement('div'); t.innerHTML = goalPanel(); const fresh = t.firstElementChild;
+    if (fresh) { el.replaceWith(fresh); bindGoalPanel(fresh.parentElement); }
+  });
+}
+let reminderTimer = null;
+function scheduleReminder() {
+  clearTimeout(reminderTimer);
+  const d = state.daily;
+  if (!d?.reminder || !('Notification' in window) || Notification.permission !== 'granted' || store.get('sg.notify') !== '1') return;
+  const [h, m] = d.reminder.split(':').map(Number), at = new Date(); at.setHours(h, m, 0, 0);
+  const key = 'sg.reminded.' + today();
+  if (at <= new Date()) { if (store.get(key)) return; at.setTime(Date.now() + 1000); }
+  reminderTimer = setTimeout(async () => {
+    try { state.daily = await api('/api/daily?day=' + today()); goalChip(); } catch (e) { return; }
+    const s = state.daily;
+    store.set(key, '1');
+    if (s.met) return;
+    const body = s.streak ? `연속 ${s.streak}일이 오늘 끊기기 전에 ${Math.max(1, Math.ceil(s.left))}분만 해 봐요.${s.protected ? ' (프리즈가 남아 있긴 해요)' : ''}`
+                          : `오늘 목표 ${s.goal}분, 복습 몇 장으로 시작해 봐요.`;
+    const n = new Notification('TangoLibrary · 오늘 목표', { body, tag: 'tl-goal' });
+    n.onclick = () => { window.focus(); location.hash = '#/review'; n.close(); };
+  }, at - new Date());
+}
+
+// ---------------------------------------------------------------- review: spaced repetition and today's one sequence
+const TAG_KO = { ...{ correction: '교정', principle: '원리', technique: '테크닉', connection: '연결·아브라소', musicality: '음악성', exercise: '연습법', other: '기타' },
+                 figure: '피구라 핵심', practica: '쁘락에서 헷갈림' };
+const RATE = [['again', '다시', '기억 안 났어요: 내일 다시'], ['hard', '어려움', '겨우 떠올렸어요'],
+              ['good', '보통', '떠올렸어요'], ['easy', '쉬움', '바로 떠올렸어요']];
+function fmtGap(d) {
+  if (!d) return '';
+  if (d === 1) return '내일';
+  if (d < 30) return d + '일 뒤';
+  if (d < 365) return Math.round(d / 30) + '달 뒤';
+  return '1년 뒤';
+}
+const FEEL_KO = { good: '😊 잘 됐어요', ok: '🙂 해 봤어요', confusing: '😵 헷갈려요' };
+function reviewBadge() {
+  const el = $('#rv-count'), n = state.review ? state.review.queue.length : 0;
+  if (!el) return;
+  el.hidden = !n; el.textContent = n > 99 ? '99+' : n;
+}
+const cardLesson = c => state.lessons.find(l => l.id === c.lesson);
+const cardMedia = c => cardLesson(c)?.media.find(m => m.id === c.media);
+function clipHtml(c) {  // the few seconds of the lesson the card is about
+  const l = cardLesson(c), m = cardMedia(c);
+  if (!l || !m || c.start == null) return '';
+  const s = Math.floor(c.start), e = Math.ceil(c.end ?? c.start + 30);
+  const src = `/media/${encodeURIComponent(l.id)}/${encodeURIComponent(m.id)}#t=${s},${e}`;
+  if (m.kind === 'video') return `<div class="clip"><video controls preload="metadata" playsinline src="${src}"></video></div>`;
+  if (m.kind === 'audio') return `<div class="clip"><audio controls preload="metadata" src="${src}"></audio></div>`;
+  const yt = m.kind === 'youtube' && youtubeId(m.src);
+  if (yt) return `<div class="clip"><div class="yt"><iframe src="https://www.youtube.com/embed/${esc(yt)}?start=${s}&end=${e}&rel=0&playsinline=1" allowfullscreen title="YouTube"></iframe></div></div>`;
+  return '';
+}
+function lessonLink(c) {
+  const l = cardLesson(c);
+  if (!l) return '';
+  const m = cardMedia(c), path = `#/lesson/${encodeURIComponent(l.id)}${m && m !== l.media[0] ? '/' + encodeURIComponent(m.id) : ''}`;
+  return `<a class="small" href="${path}${c.kind === 'point' && c.t != null ? '?t=' + Math.floor(c.t) : c.kind === 'figure' ? '/guide' : ''}">레슨에서 보기${c.t != null ? ' · ' + fmtHMS(c.t) : ''} →</a>`;
+}
+function lessonsWith(figure) { return state.lessons.filter(l => lessonFigures(l).some(f => f.figure === figure)); }
+const figName = k => state.figures.find(f => f.figure === k)?.name_ko || figureNames()[k] || k;
+function cardMeta(c) {
+  const where = c.kind === 'practica' ? `${fmtDay(c.learned)} 쁘락` : esc(c.lesson_title);
+  return `<div class="row small" style="gap:6px"><span class="kind ${c.tag === 'correction' ? 'correction' : ''}">${TAG_KO[c.tag] || c.tag}${ROLE_KO[c.role] ? ' · ' + ROLE_KO[c.role] : ''}</span>
+    <span class="muted">${[where, esc(c.section)].filter(Boolean).join(' · ')}</span>
+    ${c.boosted && c.kind !== 'practica' ? '<span class="chip hot">쁘락에서 헷갈렸던 것</span>' : ''}</div>
+    ${c.figures.length ? `<div class="chips" style="margin-top:6px">${c.figures.map(k => `<span class="chip">${esc(c.figure_names[k] || figName(k))}</span>`).join('')}</div>` : ''}`;
+}
+function pointHtml(c) {
+  return `<div class="bigpoint">${esc(c.point)}</div>${c.detail ? `<p style="margin:4px 0">${esc(c.detail)}</p>` : ''}${c.quote ? `<p class="quote small muted"><i>“${esc(c.quote)}”</i></p>` : ''}`;
+}
+function todayPanel(compact) {
+  const R = state.review, t = R?.today;
+  if (!R || (!t && !R.queue.length)) return '';
+  const left = R.queue.length;
+  const go = left ? `<a href="#/review"><button class="primary">복습 ${left}개 하기</button></a>` : `<span class="small" style="color:var(--ok); font-weight:700">오늘 복습 끝 ✓</span>`;
+  const conf = R.confusions.slice(0, 2);
+  if (!t) return `<section class="panel row between" style="margin-bottom:14px"><div><div class="eyebrow">오늘의 복습</div><b>오늘 떠올려 볼 카드가 ${left}개 있어요</b></div>${go}</section>`;
+  return `<section class="panel" style="margin-bottom:14px">
+    <div class="row between"><div class="eyebrow">오늘의 한 시퀀스${t.reviewed_today ? ' · 봤어요 ✓' : ''}</div><div class="row small muted">${go}</div></div>
+    <div class="today" style="margin-top:10px">
+      <div>${clipHtml(t) || `<div class="notice">영상 구간이 없는 카드예요.</div>`}</div>
+      <div>${cardMeta(t)}${pointHtml(t)}
+        <div class="row" style="margin-top:6px">${lessonLink(t)}</div>
+        ${!compact && conf.length ? `<div class="small" style="margin-top:12px"><b>지난 쁘락에서 헷갈린 것</b>${conf.map(c => `<div>· ${esc(c.label)}${c.note ? ` <span class="muted">— ${esc(c.note)}</span>` : ''}</div>`).join('')}</div>` : ''}
+      </div>
+    </div></section>`;
+}
+
+let rvIndex = 0, rvShown = false, rvQueue = [], rvDone = 0;
+function renderReview() {
+  lessonBar.innerHTML = ''; currentLesson = null;
+  const R = state.review;
+  rvQueue = R.queue.slice(0, 10); rvIndex = 0; rvShown = false; rvDone = 0;
+  drawReview();
+}
+function drawReview() {
+  const R = state.review, c = rvQueue[rvIndex];
+  const upcoming = Object.entries(R.upcoming).slice(0, 7);
+  const footer = `<h2>다가오는 복습</h2><div class="panel small">${upcoming.length ? upcoming.map(([d, n]) => `<span class="chip">${fmtDay(d)} · ${n}개</span>`).join(' ')
+      : '<span class="muted">복습한 카드는 답한 만큼 간격이 정해져요. 쉬움이면 멀리, 어려움이면 가까이, 다시면 내일.</span>'}
+    <div class="muted" style="margin-top:8px">카드 ${R.total_cards}개 중 ${R.learned_cards}개 복습 시작${R.waiting_new ? ` · 새 카드는 하루 5개씩 (남은 ${R.waiting_new}개)` : ''}</div></div>`;
+  if (!c) {
+    view.innerHTML = `<main class="rv-card">${goalPanel()}${todayPanel(true)}
+      <div class="panel empty"><p style="font-size:1.3rem; margin:0">${rvDone ? '🎉 오늘 복습 끝!' : R.total_cards ? '오늘은 복습할 카드가 없어요' : '아직 복습할 카드가 없어요'}</p>
+      <p class="muted">${R.total_cards ? (state.daily?.met ? `오늘 목표도 채웠어요. 연속 ${state.daily.streak}일!` : '레슨 영상을 조금 더 보면 오늘 목표를 채울 수 있어요.') : '레슨 노트를 만들면 핵심 정리가 복습 카드가 돼요.'}</p>
+      ${R.queue.length ? `<button id="rv-more">${Math.min(10, R.queue.length)}개 더 하기</button>` : ''}</div>${footer}</main>`;
+    const more = $('#rv-more'); if (more) more.onclick = renderReview;
+    bindGoalPanel();
+    return;
+  }
+  const pct = Math.round(100 * rvIndex / rvQueue.length);
+  const prac = c.kind === 'practica';
+  const related = prac ? c.figures.flatMap(lessonsWith) : [];
+  view.innerHTML = `<main class="rv-card">
+    <div class="row between"><h1 style="margin:0">복습</h1><span class="small muted">${rvIndex + 1} / ${rvQueue.length}</span></div>
+    <div class="rv-progress"><div style="width:${pct}%"></div></div>
+    <section class="panel">
+      ${cardMeta(c)}
+      ${clipHtml(c) ? `<div style="margin-top:10px">${clipHtml(c)}</div>` : ''}
+      ${prac ? `${pointHtml(c)}<p class="small muted">이번엔 어떻게 해 볼지 떠올려 보세요. 다음 쁘락에서 잘 되면 '잘 됐어요'로 남기면 카드가 사라져요.</p>
+          ${related.length ? `<div class="small">관련 레슨: ${related.map(l => `<a href="#/lesson/${encodeURIComponent(l.id)}">${esc(l.title)}</a>`).join(', ')}</div>` : ''}`
+        : rvShown ? pointHtml(c)
+        : `<div class="rv-hidden"><p style="margin:0 0 10px"><b>이 장면의 핵심이 뭐였죠?</b><br><span class="small muted">영상을 보고 먼저 떠올려 본 다음 눌러 보세요</span></p><button class="primary" id="rv-show">핵심 보기</button></div>`}
+      ${prac || rvShown ? `<div class="answer four">${RATE.map(([k, label, hint]) => `<button class="r-${k}" data-ans="${k}" title="${hint}">${label}<br><span class="small" style="font-weight:400">${fmtGap((c.next || {})[k])}</span></button>`).join('')}</div>
+        <div class="small muted" style="margin-top:6px; text-align:center">떠올리기 얼마나 쉬웠나요? 쉬운 카드는 점점 멀리, 어려운 카드는 자주 나와요.</div>
+        <div class="row" style="margin-top:10px">${lessonLink(c)}</div>` : ''}
+    </section>${footer}</main>`;
+  const show = $('#rv-show'); if (show) show.onclick = () => { rvShown = true; drawReview(); };
+  view.querySelectorAll('[data-ans]').forEach(b => b.onclick = async () => {
+    try {
+      await api('/api/review', { method: 'POST', body: { card_id: c.id, rating: b.dataset.ans, day: today() } });
+      activity.bump(20);  // an answered card counts toward today's goal even without a timer tick
+      rvIndex++; rvShown = false; rvDone++;
+      state.review.queue = state.review.queue.filter(x => x.id !== c.id); reviewBadge();
+      if (rvIndex >= rvQueue.length) { state.review = await api('/api/review?day=' + today()); reviewBadge(); rvQueue = []; rvIndex = 0; }
+      drawReview();
+    } catch (e) { toast('저장하지 못했어요: ' + e.message); }
+  });
+}
+
+// ---------------------------------------------------------------- practica (쁘락) log
+let prEditing = null, prItems = [];
+function prFigureOptions() {  // figures from my lessons first, then everything the library knows
+  const mine = []; const seen = new Set();
+  state.lessons.forEach(l => lessonFigures(l).forEach(f => { if (!seen.has(f.figure)) { seen.add(f.figure); mine.push({ figure: f.figure, name_ko: f.name_ko }); } }));
+  return [mine, state.figures.filter(f => !seen.has(f.figure))];
+}
+function drawPrItems() {
+  $('#pr-items').innerHTML = prItems.map((it, i) => `<div class="pitem" data-i="${i}">
+    <b>${esc(it.label)}</b>
+    <span class="row" style="gap:6px"><span class="feelpick">${Object.entries(FEEL_KO).map(([k, v]) =>
+      `<button type="button" class="${k}${it.feel === k ? ' on' : ''}" data-feel="${k}">${v}</button>`).join('')}</span>
+      <button type="button" class="link" data-rm="${i}" title="빼기">✕</button></span>
+    <input class="note" data-note="${i}" value="${esc(it.note || '')}" placeholder="${it.feel === 'confusing' ? '어디서 막혔나요?' : '메모 (선택)'}" maxlength="500">
+  </div>`).join('');
+  $('#pr-items').querySelectorAll('[data-feel]').forEach(b => b.onclick = () => {
+    const i = +b.closest('.pitem').dataset.i; prItems[i].feel = b.dataset.feel; drawPrItems(); });
+  $('#pr-items').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { prItems.splice(+b.dataset.rm, 1); drawPrItems(); drawPrFigs(); });
+  $('#pr-items').querySelectorAll('[data-note]').forEach(inp => inp.oninput = () => { prItems[+inp.dataset.note].note = inp.value; });
+}
+function drawPrFigs() {
+  const [mine, rest] = prFigureOptions();
+  const btn = f => `<button type="button" class="fig ${prItems.some(it => it.figure === f.figure) ? 'on' : ''}" data-fig="${esc(f.figure)}">${esc(f.name_ko)}</button>`;
+  $('#pr-figs').innerHTML = mine.map(btn).join('') + (rest.length ? `<details style="width:100%"><summary class="small muted" style="cursor:pointer">다른 피구라 ${rest.length}개</summary><div class="figpick" style="margin-top:6px">${rest.map(btn).join('')}</div></details>` : '');
+  $('#pr-figs').querySelectorAll('[data-fig]').forEach(b => b.onclick = () => {
+    const k = b.dataset.fig, i = prItems.findIndex(it => it.figure === k);
+    if (i >= 0) prItems.splice(i, 1); else prItems.push({ label: figName(k), figure: k, feel: 'ok', note: '' });
+    b.classList.toggle('on', i < 0); drawPrItems();
+  });
+}
+function openPractica(p) {
+  prEditing = p || null;
+  prItems = p ? p.items.map(it => ({ ...it })) : [];
+  $('#pr-title').textContent = p ? '쁘락 기록 고치기' : '쁘락 기록';
+  $('#pr-day').value = p ? p.day : today();
+  $('#pr-place').value = p ? p.place : (state.practicas[0]?.place || '');
+  $('#pr-min').value = p?.minutes ?? '';
+  $('#pr-partners').value = p ? p.partners : '';
+  $('#pr-note').value = p ? p.note : '';
+  $('#pr-next').value = p ? p.next_time : '';
+  $('#pr-free').value = ''; $('#pr-error').textContent = '';
+  $('#pr-places').innerHTML = [...new Set(state.practicas.map(x => x.place).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
+  drawPrFigs(); drawPrItems();
+  $('#pr-dialog').showModal();
+}
+$('#pr-cancel').onclick = () => $('#pr-dialog').close();
+const addFree = () => { const v = $('#pr-free').value.trim(); if (!v) return; prItems.push({ label: v, figure: null, feel: 'ok', note: '' }); $('#pr-free').value = ''; drawPrItems(); };
+$('#pr-free-add').onclick = addFree;
+$('#pr-free').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addFree(); } };
+$('#pr-form').onsubmit = async e => {
+  e.preventDefault();
+  const body = { day: $('#pr-day').value, place: $('#pr-place').value, minutes: $('#pr-min').value ? +$('#pr-min').value : null,
+                 partners: $('#pr-partners').value, items: prItems, note: $('#pr-note').value, next_time: $('#pr-next').value };
+  try {
+    if (prEditing) await api('/api/practicas/' + prEditing.id, { method: 'PUT', body });
+    else await api('/api/practicas', { method: 'POST', body });
+    $('#pr-dialog').close();
+    toast('쁘락 기록을 저장했어요');
+    route();
+  } catch (err) { $('#pr-error').textContent = err.message; }
+};
+function renderPractica() {
+  lessonBar.innerHTML = ''; currentLesson = null;
+  const P = state.practicas, conf = state.review?.confusions || [], last = P.find(p => p.next_time);
+  const figLessons = k => lessonsWith(k).map(l => `<a class="small" href="#/lesson/${encodeURIComponent(l.id)}">${esc(l.title)}</a>`).join(', ');
+  const before = (last || conf.length) ? `<section class="panel" style="margin-bottom:14px">
+      <div class="eyebrow">다음 쁘락 가기 전에</div>
+      ${last ? `<div style="margin-top:8px"><b>해보기로 한 것</b> <span class="small muted">${fmtDay(last.day)} 기록</span><div class="next">${esc(last.next_time)}</div></div>` : ''}
+      ${conf.length ? `<div style="margin-top:10px"><b>아직 헷갈리는 것</b> <span class="small muted">다음 쁘락에서 '잘 됐어요'로 남기면 빠져요</span>
+        ${conf.map(c => `<div class="it" style="margin-top:4px">· <b>${esc(c.label)}</b>${c.note ? ` <span class="muted">— ${esc(c.note)}</span>` : ''} <span class="small muted">${fmtDay(c.day)}</span>
+          ${c.figure && lessonsWith(c.figure).length ? `<div class="small" style="margin-left:12px">관련 레슨: ${figLessons(c.figure)}</div>` : ''}</div>`).join('')}</div>` : ''}
+    </section>` : '';
+  const cards = P.map(p => `<div class="panel pr">
+      <div class="row between"><div><b>${fmtDay(p.day)}</b> ${p.place ? `· ${esc(p.place)}` : ''} ${p.minutes ? `<span class="muted small">· ${p.minutes}분</span>` : ''}</div>
+        <div class="row" style="gap:2px"><button class="link" data-edit="${p.id}">고치기</button><button class="link" data-del="${p.id}">삭제</button></div></div>
+      ${p.partners ? `<div class="small muted">함께: ${esc(p.partners)}</div>` : ''}
+      ${p.items.length ? `<div class="items">${p.items.map(it => `<div class="it"><span class="feel ${it.feel}">${FEEL_KO[it.feel]}</span><b>${esc(it.label)}</b>${it.note ? `<span class="small muted">${esc(it.note)}</span>` : ''}</div>`).join('')}</div>` : ''}
+      ${p.note ? `<div class="small" style="white-space:pre-wrap">${esc(p.note)}</div>` : ''}
+      ${p.next_time ? `<div class="small"><b>다음에 해볼 것</b><div class="next">${esc(p.next_time)}</div></div>` : ''}
+    </div>`).join('');
+  const good = {}, bad = {};
+  P.forEach(p => p.items.forEach(it => { const k = it.label; if (it.feel === 'good') good[k] = (good[k] || 0) + 1; if (it.feel === 'confusing') bad[k] = (bad[k] || 0) + 1; }));
+  view.innerHTML = `<main>
+    <div class="row between"><h1>쁘락 기록</h1><button class="primary" id="pr-new">＋ 오늘 쁘락 기록</button></div>
+    ${before}
+    ${P.length ? `<div class="stats" style="margin-bottom:14px">
+        <div class="panel stat"><div class="n">${P.length}<span class="small">번</span></div><div class="l">다녀온 쁘락</div></div>
+        <div class="panel stat"><div class="n">${P.reduce((a, p) => a + (p.minutes || 0), 0)}<span class="small">분</span></div><div class="l">쁘락에서 춘 시간</div></div>
+        <div class="panel stat"><div class="n">${Object.keys(good).length}</div><div class="l">잘 된 것</div></div>
+        <div class="panel stat"><div class="n">${conf.length}</div><div class="l">아직 헷갈리는 것</div></div></div>
+      <div class="grid">${cards}</div>`
+      : `<div class="panel empty"><p><b>쁘락에 다녀오면 여기에 남겨 두세요.</b></p>
+         <p class="muted">어떤 피구라를 춰 봤는지, 잘 됐는지 헷갈렸는지만 눌러 두면 돼요.<br>헷갈린 것은 복습 카드가 되고, 관련 레슨 장면이 '오늘의 한 시퀀스'로 먼저 나와요.</p></div>`}
+  </main>`;
+  $('#pr-new').onclick = () => openPractica(null);
+  view.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openPractica(P.find(p => p.id === +b.dataset.edit)));
+  view.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('이 쁘락 기록을 지울까요?')) return;
+    await api('/api/practicas/' + b.dataset.del, { method: 'DELETE' });
+    route();
+  });
+}
+
 // ---------------------------------------------------------------- home
 function weekMinutes() {
   const d = new Date(); d.setDate(d.getDate() - 6);
@@ -1051,6 +1569,8 @@ function renderHome() {
         보고 끝나는 영상이 아니라, 다시 꺼내 연습하는 책장이 됩니다.</p>
       <div class="row"><a class="btn primary" href="#/library/new">＋ 새 레슨 추가</a><a class="btn" href="#/library">내 레슨 보기</a><a class="btn" href="#/about">TangoLibrary 소개</a></div>
     </section>
+    ${goalPanel()}
+    ${todayPanel(false)}
     ${L.length ? `<h2>내 도서관</h2>
     <div class="stats">${stats.map(([n, l]) => `<div class="panel stat"><div class="n">${esc(n)}</div><div class="l">${l}</div></div>`).join('')}</div>
     <h2>이어서 보기</h2>
@@ -1065,6 +1585,7 @@ function renderHome() {
       <div class="panel step"><span class="num">3</span><h3>연습하고 기록하기</h3><p>체크리스트를 하나씩 채우고, 연습한 시간과 피구라를 남기면 기록 탭에서 쌓인 걸 볼 수 있어요.</p></div>
     </div>
   </main>`;
+  bindGoalPanel();
 }
 
 // ---------------------------------------------------------------- about
@@ -1104,19 +1625,23 @@ function renderAbout() {
 // ---------------------------------------------------------------- router
 async function route() {
   const h = location.hash || '#/';
-  const navKey = h.startsWith('#/lesson/') ? 'library' : ['library', 'records', 'about'].find(k => h.startsWith('#/' + k)) || 'home';
+  const navKey = h.startsWith('#/lesson/') ? 'library' : ['library', 'records', 'review', 'practica', 'about'].find(k => h.startsWith('#/' + k)) || 'home';
   document.querySelectorAll('nav.main a').forEach(a => a.classList.toggle('active', a.dataset.nav === navKey));
   try { await load(); } catch (e) { view.innerHTML = `<main><div class="panel error">서버에 연결하지 못했어요: ${esc(e.message)}</div></main>`; return; }
   clearInterval(notesTimer); clearTimeout(playTimer); view.onclick = null;
   state.jobs = await api('/api/jobs').catch(() => state.jobs);
   if (h.startsWith('#/lesson/')) {
-    // #/lesson/<id>[/<media id>][/guide]
-    const [id, ...rest] = h.slice('#/lesson/'.length).split('/').map(decodeURIComponent);
-    const mode = ['guide', 'doc'].includes(rest.at(-1)) ? rest.pop() : undefined;  // #/lesson/<id>/doc: its Notion page
+    // #/lesson/<id>[/<media id>][/guide][?t=<seconds>]: ?t= starts the notes there (from a review card)
+    const [path, query] = h.slice('#/lesson/'.length).split('?');
+    seekTo = +(new URLSearchParams(query || '').get('t')) || null;
+    const [id, ...rest] = path.split('/').map(decodeURIComponent);
+    const mode = ['guide', 'doc'].includes(rest.at(-1)) ? rest.pop() : undefined;
     return renderLesson(id, rest[0], mode);
   }
   currentLesson = null;
   if (h.startsWith('#/records')) return renderRecords();
+  if (h.startsWith('#/review')) return renderReview();
+  if (h.startsWith('#/practica')) return renderPractica();
   if (h.startsWith('#/library')) return renderLibrary();
   if (h.startsWith('#/about')) return renderAbout();
   return renderHome();
