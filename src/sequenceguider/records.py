@@ -75,6 +75,14 @@ CREATE TABLE IF NOT EXISTS goals (
     day     TEXT PRIMARY KEY,      -- the day a daily goal was set; it holds from then on
     minutes INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS chapter_quiz (
+    id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    lesson  TEXT NOT NULL,
+    media   TEXT NOT NULL,
+    chapter TEXT NOT NULL,         -- chapters.py chapter id
+    day     TEXT NOT NULL,
+    correct INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -260,6 +268,22 @@ class Records:
         with self._db() as db:
             db.execute("INSERT INTO goals (day, minutes) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET minutes = excluded.minutes",
                        (day, int(minutes)))
+
+    def add_quiz(self, lesson: str, media: str, chapter: str, day: str, correct: bool) -> None:
+        date.fromisoformat(day)
+        with self._db() as db:
+            db.execute("INSERT INTO chapter_quiz (lesson, media, chapter, day, correct) VALUES (?, ?, ?, ?, ?)",
+                       (lesson, media, chapter, day, int(correct)))
+
+    def quiz_results(self, lesson: str, media: str) -> dict[str, dict]:
+        """chapter id -> {correct: the last answer was right, day, tries}."""
+        out: dict[str, dict] = {}
+        with self._db() as db:
+            for r in db.execute("SELECT chapter, day, correct FROM chapter_quiz WHERE lesson = ? AND media = ? ORDER BY id",
+                                (lesson, media)):
+                prev = out.get(r["chapter"], {"tries": 0})
+                out[r["chapter"]] = {"correct": bool(r["correct"]), "day": r["day"], "tries": prev["tries"] + 1}
+        return out
 
     def setting(self, key: str, default: str | None = None) -> str | None:
         with self._db() as db:

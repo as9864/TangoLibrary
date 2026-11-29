@@ -215,6 +215,20 @@ dialog.wide { width: min(680px, calc(100vw - 32px)); }
 .next { border-left: 3px solid var(--accent); padding: 4px 10px; white-space: pre-wrap; }
 .figpick button.fig { border-radius: 999px; padding: 3px 10px; font-size: .85rem; }
 .figpick button.fig.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* chapter clips */
+.chap { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--card); }
+.chap.now { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.chap .num { width: 24px; height: 24px; border-radius: 99px; display:inline-flex; align-items:center; justify-content:center; background: var(--fg); color: var(--bg); font-size: .8rem; font-weight: 800; flex: none; }
+.chap .cpoint { font-weight: 700; font-size: 1.02rem; margin: 8px 0 2px; }
+.quiz { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 10px; }
+.chap.ended .quiz { animation: pulse 1.2s ease 2; }
+@keyframes pulse { 50% { background: color-mix(in srgb, var(--accent) 10%, transparent); } }
+.quiz .choices { display:flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.quiz .choices button { text-align: left; padding: 8px 10px; white-space: normal; }
+.quiz .choices button.right { border-color: var(--ok); background: var(--ok); color: #fff; opacity: 1; }
+.quiz .choices button.wrong { border-color: var(--warn); color: var(--warn); opacity: 1; }
+.quiz .explain { margin-top: 8px; }
+.quiz .ok { color: var(--ok); font-weight: 700; } .quiz .warn { color: var(--warn); font-weight: 700; }
 /* daily goal + streak */
 .bar nav.main { overflow-x: auto; scrollbar-width: none; }
 .streak-chip { margin-left: auto; display:inline-flex; align-items:center; gap: 6px; text-decoration:none; font-weight: 800; font-size: .9rem;
@@ -229,14 +243,14 @@ dialog.wide { width: min(680px, calc(100vw - 32px)); }
 .goal .flame b { display:block; font-size: 1.5rem; } .goal .flame .small { display:block; }
 .goal .flame.off { filter: grayscale(1); opacity: .6; }
 .goal .meter { height: 10px; margin: 6px 0; }
-.goal .meter > div { transition: width .4s; }
+.goal .meter > div { transition: width .4s; background: var(--accent); }
 .goal.met .meter > div { background: var(--ok); }
 .week { display:flex; gap: 6px; margin-top: 6px; }
 .week .d { flex: 1; text-align: center; font-size: .72rem; color: var(--muted); }
 .week .d i { display:block; height: 22px; border-radius: 6px; margin-bottom: 2px; background: var(--line); font-style: normal; line-height: 22px; font-size: .8rem; }
 .week .d.met i { background: var(--ok); color: #fff; } .week .d.frozen i { background: #7fb4e6; color: #fff; }
-.week .d.today i { outline: 2px solid var(--accent); outline-offset: -2px; background: none; }
-.week .d.today.met i { background: var(--ok); outline: none; }
+.week .d.now i { outline: 2px solid var(--accent); outline-offset: -2px; background: none; }
+.week .d.now.met i { background: var(--ok); outline: none; }
 .goal-risk { border-left: 3px solid var(--warn); padding: 6px 10px; margin-top: 8px; font-size: .9rem; }
 .goal details { grid-column: 1 / -1; font-size: .88rem; }
 .goal details summary { cursor: pointer; color: var(--muted); }
@@ -833,18 +847,21 @@ function vttFrom(segments) {  // Korean subtitles on the <video> itself, built f
 async function renderNotes(lesson, item) {
   const base = mediaBase(lesson, item);
   view.innerHTML = `<main><div class="panel empty muted">노트 불러오는 중...</div></main>`;
-  let notes, tr;
+  let notes, tr, chap;
   try {
-    [notes, tr] = await Promise.all([fetch(base + '/notes.json').then(r => r.json()),
-                                     fetch(base + '/transcript.json').then(r => r.ok ? r.json() : { segments: [] })]);
+    [notes, tr, chap] = await Promise.all([fetch(base + '/notes.json').then(r => r.json()),
+                                     fetch(base + '/transcript.json').then(r => r.ok ? r.json() : { segments: [] }),
+                                     api(`/api/lessons/${encodeURIComponent(lesson.id)}/media/${encodeURIComponent(item.id)}/chapters`).catch(() => null)]);
   } catch (e) { view.innerHTML = `<main><div class="panel error">노트를 읽지 못했어요: ${esc(e.message)}</div></main>`; return; }
   if (currentLesson !== lesson || currentMedia !== item) return;  // navigated away meanwhile
   const segs = tr.segments || [], hasKo = segs.some(s => s.ko), kp = notes.key_points || [];
   const playable = item.kind === 'video' || item.kind === 'audio';
   const ytId = !playable && youtubeId(item.src || notes.source_url);
-  const tabs = [['points', `핵심 ${kp.length || ''}`], ['flow', '흐름'], ['transcript', '자막'], ['practice', '연습·용어']];
-  let tab = store.get('sg.notesTab') || (kp.length ? 'points' : 'transcript');
-  if (!kp.length && tab !== 'transcript') tab = 'transcript';
+  const CH = chap?.chapters || [], qres = chap?.results || {};
+  const tabs = [...(CH.length ? [['chapters', `챕터 ${CH.length}`]] : []), ['points', `핵심 ${kp.length || ''}`], ['flow', '흐름'], ['transcript', '자막'], ['practice', '연습·용어']];
+  let tab = store.get('sg.notesTab') || (CH.length ? 'chapters' : kp.length ? 'points' : 'transcript');
+  if (tab === 'chapters' && !CH.length) tab = kp.length ? 'points' : 'transcript';
+  if (!kp.length && !['transcript', 'chapters'].includes(tab)) tab = 'transcript';
   const lang = { ko: '한국어', es: '스페인어', en: '영어' }[notes.language] || notes.language || '';
   const speakers = notes.speakers || [];
   const whoTag = name => name ? `<span class="who" style="--h:${[210, 340, 140, 30, 270][Math.max(0, speakers.findIndex(p => p.name === name)) % 5]}">${esc(name)}</span>` : '';
@@ -870,7 +887,8 @@ async function renderNotes(lesson, item) {
   </div>`;
 
   // -- player: <video> for local files, the YouTube player for links
-  let player = { seek() {}, time: () => 0 };
+  let player = { seek() {}, time: () => 0, pause() {} };
+  let clipEnd = null;  // playing one chapter clip: stop at its end and show its quiz
   const video = $('#nv-video');
   if (video) {
     if (hasKo) {
@@ -879,14 +897,14 @@ async function renderNotes(lesson, item) {
                              src: URL.createObjectURL(new Blob([vttFrom(segs)], { type: 'text/vtt' })) });
       video.append(track);
     }
-    player = { seek(t) { video.currentTime = t; video.play().catch(() => {}); }, time: () => video.currentTime };
+    player = { seek(t) { video.currentTime = t; video.play().catch(() => {}); }, time: () => video.currentTime, pause() { video.pause(); } };
     if (seekTo) { const t = seekTo; video.addEventListener('loadedmetadata', () => { video.currentTime = t; }, { once: true }); }
   } else if (ytId) {
     const start = seekTo ? Math.floor(seekTo) : 0;
     loadYouTubeApi().then(() => {
       if (!$('#nv-yt')) return;
       const yt = new YT.Player('nv-yt', { videoId: ytId, playerVars: { rel: 0, playsinline: 1, ...(start ? { start } : {}) } });
-      player = { seek(t) { yt.seekTo?.(t, true); yt.playVideo?.(); }, time: () => yt.getCurrentTime?.() || 0 };
+      player = { seek(t) { yt.seekTo?.(t, true); yt.playVideo?.(); }, time: () => yt.getCurrentTime?.() || 0, pause() { yt.pauseVideo?.(); } };
     });
   }
   const timeBtn = t => `<button class="tbtn" data-t="${t}" title="여기부터 재생">${fmtHMS(t)}</button>`;
@@ -896,7 +914,28 @@ async function renderNotes(lesson, item) {
   };
 
   const pane = $('#nv-pane');
+  const quizHtml = (c, i) => {
+    const q = c.quiz, r = qres[c.id];
+    if (!q) return `<div class="small muted" style="margin-top:8px">${chap.source === 'auto' ? '이 클립은 핵심 정리가 없어 퀴즈가 없어요.' : ''}</div>`;
+    return `<div class="quiz" data-quiz="${i}"><div class="q"><b>Q.</b> ${esc(q.question)}${r ? ` <span class="small ${r.correct ? 'ok' : 'warn'}">지난번 ${r.correct ? '맞힘 ✓' : '틀림'}</span>` : ''}</div>
+      <div class="choices">${q.choices.map((t, j) => `<button data-q="${i}" data-c="${j}">${esc(t)}</button>`).join('')}</div><div class="explain small" hidden></div></div>`;
+  };
   const panes = {
+    chapters() {
+      const done = CH.filter(c => qres[c.id]?.correct).length, quizzes = CH.filter(c => c.quiz).length;
+      return `<div class="small muted" style="margin-bottom:8px">긴 레슨을 동작 단위 클립 ${CH.length}개로 나눴어요. 클립을 보고, 한 줄을 읽고, 퀴즈를 풀어 보세요.
+          ${quizzes ? ` · 퀴즈 <b>${done}/${quizzes}</b> 맞힘` : ''}</div>
+        ${chap.source === 'auto' ? `<div class="notice small" style="margin-bottom:10px">레슨 흐름으로 자동으로 나눈 챕터예요. 터미널에서 <code>tangolibrary chapters &lt;데이터 폴더&gt;/${esc(lesson.id)}</code>를 실행하면 Claude가 동작 단위로 다시 나누고 클립마다 퀴즈를 만들어요.</div>` : ''}
+        ${CH.map((c, i) => `<div class="chap" data-chap="${i}">
+          <div class="row between"><div class="row" style="gap:8px"><span class="num">${i + 1}</span><b>${esc(c.title)}</b></div>
+            <span class="small muted">${fmtHMS(c.start)}~${fmtHMS(c.end)} · ${Math.max(1, Math.round((c.end - c.start) / 60))}분</span></div>
+          ${c.figures?.length ? `<div class="chips" style="margin-top:6px">${c.figures.map(k => `<span class="chip">${esc((c.figure_names || {})[k] || figName(k))}</span>`).join('')}</div>` : ''}
+          <div class="cpoint">${esc(c.point)}</div>${c.detail ? `<div class="small">${esc(c.detail)}</div>` : ''}
+          <div class="row" style="margin-top:8px"><button class="primary" data-clip="${i}">▶ 클립 보기</button>
+            ${c.key_points?.length > 1 ? `<span class="small muted">핵심 ${c.key_points.length}개 포함</span>` : ''}</div>
+          ${quizHtml(c, i)}
+        </div>`).join('')}`;
+    },
     points() {
       if (!kp.length) return `<div class="notice">${notes.incomplete ? `핵심 정리를 끝내지 못했어요: ${esc(notes.incomplete)}<br>` : '아직 핵심 정리가 없어요. '}
         ANTHROPIC_API_KEY를 설정하고 <code>tangolibrary notes</code>를 다시 실행하면 받아쓴 자막을 그대로 써서 정리해요.</div>`;
@@ -938,6 +977,32 @@ async function renderNotes(lesson, item) {
     pane.innerHTML = panes[k]();
     pane.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { store.set('sg.notesKind', b.dataset.kind); show('points'); });
     pane.querySelectorAll('[data-check]').forEach(c => c.onchange = () => SG.setCheck(c.dataset.check, c.checked));
+    pane.querySelectorAll('[data-clip]').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      const c = CH[+b.dataset.clip];
+      clipEnd = c.end; player.seek(c.start);
+      if (window.innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    pane.querySelectorAll('[data-q]').forEach(b => b.onclick = async e => {
+      e.stopPropagation();
+      const i = +b.dataset.q, c = CH[i], box = b.closest('.quiz');
+      if (box.classList.contains('answered')) return;
+      try {
+        const r = await api('/api/chapters/quiz', { method: 'POST', body: { lesson: lesson.id, media: item.id, chapter: c.id, choice: +b.dataset.c, day: today() } });
+        box.classList.add('answered');
+        box.querySelectorAll('[data-c]').forEach(x => { x.disabled = true; x.classList.toggle('right', +x.dataset.c === r.answer); });
+        if (!r.correct) b.classList.add('wrong');
+        const ex = box.querySelector('.explain');
+        ex.hidden = false;
+        ex.innerHTML = `<b>${r.correct ? '정답이에요 ✓' : '아쉬워요. 정답은 초록색이에요.'}</b> ${esc(r.explain || '')}
+          ${CH[i + 1] ? ` <button class="link" data-next="${i + 1}">다음 클립 ▶</button>` : ' <span class="muted">마지막 클립이에요 🎉</span>'}`;
+        qres[c.id] = { correct: r.correct, day: today(), tries: (qres[c.id]?.tries || 0) + 1 };
+        activity.bump(15);
+        const nx = ex.querySelector('[data-next]');
+        if (nx) nx.onclick = ev => { ev.stopPropagation(); const n = CH[+nx.dataset.next]; clipEnd = n.end; player.seek(n.start);
+          pane.querySelector(`.chap[data-chap="${nx.dataset.next}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+      } catch (err) { toast('저장하지 못했어요: ' + err.message); }
+    });
     const q = $('#tr-q');
     if (q) {
       const lines = [...pane.querySelectorAll('.line')];
@@ -962,7 +1027,7 @@ async function renderNotes(lesson, item) {
   show(tab);
 
   // follow playback: highlight the line / section being said now
-  let lastLine = -1, lastSec = -1;
+  let lastLine = -1, lastSec = -1, lastChap = -1;
   clearInterval(notesTimer);
   notesTimer = setInterval(() => {
     if (!document.body.contains(pane)) return clearInterval(notesTimer);
@@ -988,6 +1053,19 @@ async function renderNotes(lesson, item) {
         }
       }
       lastLine = i;
+    }
+    if (clipEnd != null && t >= clipEnd) {  // the chapter clip is over: stop, and bring up its quiz
+      player.pause();
+      const i = CH.findIndex(c => c.end === clipEnd);
+      clipEnd = null;
+      const card = pane.querySelector(`.chap[data-chap="${i}"]`);
+      if (card) { card.classList.add('ended'); (card.querySelector('.quiz') || card).scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
+    const ci = CH.findIndex(c => t >= c.start && t < c.end);
+    if (ci !== lastChap) {
+      pane.querySelector('.chap.now')?.classList.remove('now');
+      pane.querySelector(`.chap[data-chap="${ci}"]`)?.classList.add('now');
+      lastChap = ci;
     }
     const sec = (notes.sections || []).findIndex(s => t >= s.start && t < s.end);
     if (sec !== lastSec) {
@@ -1175,7 +1253,7 @@ function goalPanel() {
   if (!d) return '';
   const pct = Math.min(100, Math.round(100 * d.minutes / d.goal));
   const DOW = ['일', '월', '화', '수', '목', '금', '토'];
-  const week = d.week.map(w => `<div class="d ${w.state}${w.day === d.day ? ' today' : ''}" title="${w.day} · ${fmtMin(w.minutes)}분">
+  const week = d.week.map(w => `<div class="d ${w.state === 'today' ? '' : w.state}${w.day === d.day ? ' now' : ''}" title="${w.day} · ${fmtMin(w.minutes)}분">
       <i>${w.state === 'met' ? '✓' : w.state === 'frozen' ? '🧊' : ''}</i>${DOW[new Date(w.day + 'T00:00').getDay()]}</div>`).join('');
   const risk = d.at_risk ? `<div class="goal-risk">오늘 ${fmtMin(d.left) === '0' ? '조금' : Math.ceil(d.left) + '분'}만 더 하면 연속 ${d.streak}일이 이어져요.
       ${d.protected ? `<span class="muted">못 하면 프리즈 1개가 대신 지켜 줘요 (남은 프리즈 ${d.freezes}개).</span>` : '<b>오늘 못 하면 연속 기록이 끊겨요.</b>'}

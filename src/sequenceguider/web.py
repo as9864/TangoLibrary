@@ -26,7 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from sequenceguider import categories, daily, notion, review
+from sequenceguider import categories, chapters, daily, notion, review
 from sequenceguider.figures import FigureLibrary
 from sequenceguider.records import Records
 
@@ -398,6 +398,34 @@ class App:
         self.records.save_review(card_id, lesson=card["lesson"], day=day, rating=rating, **new)
         return {"id": card_id, "rating": rating, **new}
 
+    # -- chapter clips ----------------------------------------------------------
+
+    def _media_dir(self, lesson: str, media: str) -> Path:
+        folder = self._folder(lesson)
+        item = next((m for m in (load_lesson(folder) or {"media": []})["media"] if m["id"] == media), None)
+        if item is None:
+            raise KeyError("없는 미디어입니다")
+        path = (folder / item.get("dir", "")).resolve()
+        if not path.is_relative_to(folder):
+            raise KeyError("없는 미디어입니다")
+        return path
+
+    def chapters(self, lesson: str, media: str) -> dict:
+        data = chapters.load(self._media_dir(lesson, media))
+        if data is None:
+            raise KeyError("레슨 노트가 있어야 챕터를 만들 수 있어요")
+        return {**data, "results": self.records.quiz_results(lesson, media)}
+
+    def answer_quiz(self, lesson: str, media: str, chapter: str, choice, day: str | None = None) -> dict:
+        day = _check_day(day)
+        data = chapters.load(self._media_dir(lesson, media)) or {"chapters": []}
+        c = next((c for c in data["chapters"] if c["id"] == chapter), None)
+        if c is None or not c.get("quiz"):
+            raise KeyError("없는 퀴즈입니다")
+        correct = isinstance(choice, int) and not isinstance(choice, bool) and choice == c["quiz"]["answer"]
+        self.records.add_quiz(lesson, media, chapter, day, correct)
+        return {"chapter": chapter, "correct": correct, "answer": c["quiz"]["answer"], "explain": c["quiz"].get("explain", "")}
+
     # -- daily goal -------------------------------------------------------------
 
     def daily(self, day: str | None = None) -> dict:
@@ -709,6 +737,12 @@ def make_handler(app: App):
                     b = self._body()
                     rating = b.get("rating") or ("good" if b.get("remembered") else "again")  # remembered: the old two buttons
                     return self._json(app.answer_review(str(b.get("card_id", "")), str(rating), b.get("day")))
+                if (m := re.fullmatch(r"/api/lessons/([^/]+)/media/([^/]+)/chapters", path)) and method == "GET":
+                    return self._json(app.chapters(m.group(1), m.group(2)))
+                if path == "/api/chapters/quiz" and method == "POST":
+                    b = self._body()
+                    return self._json(app.answer_quiz(str(b.get("lesson", "")), str(b.get("media", "")), str(b.get("chapter", "")),
+                                                      b.get("choice"), b.get("day")))
                 if path == "/api/daily" and method == "GET":
                     return self._json(app.daily((query.get("day") or [None])[0]))
                 if path == "/api/daily" and method == "PUT":

@@ -329,9 +329,10 @@ def notes(
     whisper: str = typer.Option("turbo", help="음성 인식 모델: small(빠름) | medium | turbo(권장) | large-v3(정확)"),
     model: str = typer.Option("claude-opus-5-5", help="번역·정리에 쓸 Claude 모델"),
     again: bool = typer.Option(False, "--again", help="핵심 정리를 새로 만들기 (자막·번역은 재사용)"),
+    chapters: bool = typer.Option(True, help="동작 단위 챕터 클립(핵심 한 줄 + 퀴즈)도 만들기"),
     library: Path = typer.Option(None, help="다른 figures.yaml 사용"),
 ) -> None:
-    """긴 레슨 영상·녹음 → 자막(전사, 화자 구분) + 한국어 번역 + 핵심 포인트·흐름·연습 체크리스트."""
+    """긴 레슨 영상·녹음 → 자막(전사, 화자 구분) + 한국어 번역 + 핵심 포인트·흐름·연습 체크리스트 + 챕터 클립."""
     import json
     from dataclasses import asdict
     from datetime import datetime
@@ -468,12 +469,69 @@ def notes(
     notes_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "notes.md").write_text(N.notes_markdown(data, lib), encoding="utf-8")
 
+    if chapters and data["key_points"] and not problem and (again or need_summary or not (out / "chapters.json").exists()):
+        _make_chapters(out, segments, data, duration, lib, role=role, model=model)
+
     if data["key_points"]:
         typer.echo(f"\n{data['title']}\n{data['summary']}\n")
         for p in data["key_points"]:
             typer.echo(f"  {N.fmt_ts(p['t']):>8}  [{N.KINDS[p['kind']]}] {p['point']}")
     typer.echo(f"\n노트: {notes_path}")
     typer.echo("웹에서 영상과 함께 보기: tangolibrary serve --home " + str(out.resolve().parent))
+
+
+def _make_chapters(folder: Path, segments, notes: dict, duration: float, lib, *, role: str, model: str) -> bool:
+    """Claude's chapters into chapters.json; on failure the web page keeps showing the auto ones."""
+    from sequenceguider import chapters as C
+    from sequenceguider import notes as N
+
+    typer.echo("챕터 클립 만드는 중...")
+    try:
+        made = C.make(segments, notes, duration, lib, N.make_client(), role=role, model=model)
+    except Exception as e:  # missing key, network, API errors
+        typer.echo(f"챕터를 만들지 못했습니다 — {str(e) or type(e).__name__}. 웹에서는 자동으로 나눈 챕터가 보입니다.", err=True)
+        return False
+    C.save(folder, made, "ai", model)
+    for c in made:
+        typer.echo(f"  {N.fmt_ts(c['start']):>8}~{N.fmt_ts(c['end']):<8} {c['title']} — {c['point']}")
+    return True
+
+
+@app.command(name="chapters")
+def chapters_cmd(
+    folder: Path = typer.Argument(..., help="notes가 만든 레슨 폴더 (notes.json과 transcript.json이 있는 곳)"),
+    auto: bool = typer.Option(False, "--auto", help="Claude 없이 레슨 흐름으로만 나누기 (API 호출 없음)"),
+    role: str = typer.Option(None, help="누구 관점으로: all | leader | follower (기본: 노트와 같게)"),
+    model: str = typer.Option("claude-opus-5-5", help="챕터를 만들 Claude 모델"),
+    library: Path = typer.Option(None, help="다른 figures.yaml 사용"),
+) -> None:
+    """이미 만든 레슨 노트를 동작 단위 챕터 클립으로 나누기: 클립마다 핵심 한 줄과 퀴즈."""
+    import json
+
+    from sequenceguider import chapters as C
+    from sequenceguider import notes as N
+    from sequenceguider.figures import DEFAULT_LIBRARY, FigureLibrary
+
+    notes_path = folder / "notes.json"
+    if not notes_path.exists():
+        typer.echo(f"{notes_path}가 없습니다. 먼저 `tangolibrary notes`로 레슨 노트를 만들어 주세요.", err=True)
+        raise typer.Exit(1)
+    data = json.loads(notes_path.read_text(encoding="utf-8"))
+    loaded = N.load_transcript(folder)
+    segments, duration = (loaded[0], loaded[2]) if loaded else ([], float(data.get("duration_s") or 0))
+    if auto:
+        made = C.build(data, segments, duration)
+        C.save(folder, made, "auto")
+        for c in made:
+            typer.echo(f"  {N.fmt_ts(c['start']):>8}~{N.fmt_ts(c['end']):<8} {c['title']} — {c['point']}")
+        typer.echo(f"\n챕터 {len(made)}개: {folder / C.FILE}")
+        return
+    if role:
+        _check_role(role)
+    lib = FigureLibrary.load(library or DEFAULT_LIBRARY)
+    if not _make_chapters(folder, segments, data, duration, lib, role=role or data.get("role") or "all", model=model):
+        raise typer.Exit(1)
+    typer.echo(f"\n챕터: {folder / C.FILE}")
 
 
 @app.command()

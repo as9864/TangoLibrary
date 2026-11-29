@@ -34,7 +34,7 @@ from pathlib import Path
 INTERVALS = (1, 3, 7, 21, 60)  # the old fixed ladder: reviews saved before ratings get their interval from it
 RATINGS = ("again", "hard", "good", "easy")  # 다시 / 어려움 / 보통 / 쉬움
 EASE_START, EASE_MIN, EASE_MAX = 2.5, 1.3, 3.5
-FIRST = {"again": 1, "hard": 1, "good": 3, "easy": 5}  # days, for a card seen for the first time
+FIRST = {"again": 1, "hard": 2, "good": 3, "easy": 5}  # days, for a card seen for the first time
 MAX_INTERVAL = 365
 NEW_PER_DAY = 5  # new lesson cards let in each day (practica cards always come in)
 QUEUE_SIZE = 10  # cards shown in one sitting; "더 하기" shows the next ones

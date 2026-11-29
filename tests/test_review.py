@@ -35,7 +35,7 @@ def home(tmp_path):
 
 class TestSchedule:
     def test_first_answer(self):
-        assert review.intervals(None) == {"again": 1, "hard": 1, "good": 3, "easy": 5}
+        assert review.intervals(None) == {"again": 1, "hard": 2, "good": 3, "easy": 5}
         assert review.next_state(None, "good", "2026-11-01") == {"step": 1, "interval": 3, "ease": 2.5, "due": "2026-11-04"}
         assert review.next_state(None, "easy", "2026-11-01")["due"] == "2026-11-06"
         assert review.next_state(None, "again", "2026-11-01") == {"step": 0, "interval": 1, "ease": 2.3, "due": "2026-11-02"}
@@ -104,7 +104,7 @@ class TestCards:
         app = App(home)
         day = "2026-11-28"
         card = app.review(day)["queue"][0]
-        assert card["next"] == {"again": 1, "hard": 1, "good": 3, "easy": 5}  # what the buttons say
+        assert card["next"] == {"again": 1, "hard": 2, "good": 3, "easy": 5}  # what the buttons say
         assert app.answer_review(card["id"], "good", day) == {"id": card["id"], "rating": "good", "step": 1, "interval": 3,
                                                                "ease": 2.5, "due": "2026-12-01"}
         plan = app.review(day)
