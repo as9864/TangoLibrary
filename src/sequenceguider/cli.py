@@ -555,10 +555,16 @@ def today(
     from sequenceguider.review import QUEUE_SIZE
     from sequenceguider.web import App
 
-    plan = App(home).review()
+    a = App(home)
+    plan, goal = a.review(), a.daily()
     t = plan["today"]
-    typer.echo(f"오늘 복습할 카드 {len(plan['queue'])}개 (복습 {plan['due']} · 새로 {plan['new']})"
-               + (f" · 연속 {plan['streak']}일" if plan["streak"] else ""))
+    if goal["met"]:
+        typer.echo(f"🔥 오늘 목표 {goal['goal']}분 달성 · 연속 {goal['streak']}일")
+    else:
+        typer.echo(f"🔥 오늘 목표 {goal['goal']}분 중 {int(goal['minutes'])}분 · 연속 {goal['streak']}일 · 프리즈 {goal['freezes']}개")
+        if goal["at_risk"]:
+            typer.echo("   오늘 못 채우면 " + ("프리즈 1개가 대신 쓰여요" if goal["protected"] else "연속 기록이 끊겨요"))
+    typer.echo(f"오늘 복습할 카드 {len(plan['queue'])}개 (복습 {plan['due']} · 새로 {plan['new']})")
     if t:
         where = t["lesson_title"] or "쁘락"
         typer.echo(f"\n오늘의 한 시퀀스 — {where}" + (f" · {t['section']}" if t.get("section") else ""))

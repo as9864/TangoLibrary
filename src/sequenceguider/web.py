@@ -26,7 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from sequenceguider import categories, notion, review
+from sequenceguider import categories, daily, notion, review
 from sequenceguider.figures import FigureLibrary
 from sequenceguider.records import Records
 
@@ -386,15 +386,36 @@ class App:
         out["confusions"] = review.open_confusions(practicas)
         return out
 
-    def answer_review(self, card_id: str, remembered: bool, day: str | None = None) -> dict:
+    def answer_review(self, card_id: str, rating: str, day: str | None = None) -> dict:
+        """rating: again / hard / good / easy (review.RATINGS)."""
         day = _check_day(day)
+        if rating not in review.RATINGS:
+            raise ValueError(f"평가는 {', '.join(review.RATINGS)} 중 하나여야 합니다")
         card = next((c for c in self.review_cards() if c["id"] == card_id), None)
         if card is None:
             raise KeyError("없는 복습 카드입니다")
-        prev = self.records.reviews().get(card_id)
-        step, due = review.next_state(None if prev is None else prev["step"], remembered, day)
-        self.records.save_review(card_id, lesson=card["lesson"], step=step, due=due, day=day, remembered=remembered)
-        return {"id": card_id, "step": step, "due": due}
+        new = review.next_state(self.records.reviews().get(card_id), rating, day)
+        self.records.save_review(card_id, lesson=card["lesson"], day=day, rating=rating, **new)
+        return {"id": card_id, "rating": rating, **new}
+
+    # -- daily goal -------------------------------------------------------------
+
+    def daily(self, day: str | None = None) -> dict:
+        day = _check_day(day)
+        reminder = self.records.setting("reminder", daily.REMINDER_DEFAULT)
+        return daily.status(self.records.minutes_by_day(), self.records.goals(), day, reminder=reminder)
+
+    def set_daily(self, day: str | None, goal=None, reminder=None) -> dict:
+        day = _check_day(day)
+        if goal is not None:
+            self.records.set_goal(day, daily.check_goal(goal))  # from today on; earlier days keep their goal
+        if reminder is not None:
+            self.records.set_setting("reminder", daily.check_reminder(reminder))
+        return self.daily(day)
+
+    def add_activity(self, day: str | None, seconds) -> dict:
+        self.records.add_activity(_check_day(day), seconds)
+        return self.daily(day)
 
     def set_categories(self, lesson: str, ids: list) -> list[str]:
         """The user's own list for the lesson. From now on it's kept as is, not re-suggested."""
@@ -686,7 +707,16 @@ def make_handler(app: App):
                     return self._json(app.review((query.get("day") or [None])[0]))
                 if path == "/api/review" and method == "POST":
                     b = self._body()
-                    return self._json(app.answer_review(str(b.get("card_id", "")), bool(b.get("remembered")), b.get("day")))
+                    rating = b.get("rating") or ("good" if b.get("remembered") else "again")  # remembered: the old two buttons
+                    return self._json(app.answer_review(str(b.get("card_id", "")), str(rating), b.get("day")))
+                if path == "/api/daily" and method == "GET":
+                    return self._json(app.daily((query.get("day") or [None])[0]))
+                if path == "/api/daily" and method == "PUT":
+                    b = self._body()
+                    return self._json(app.set_daily(b.get("day"), b.get("goal"), b.get("reminder")))
+                if path == "/api/activity" and method == "POST":
+                    b = self._body()
+                    return self._json(app.add_activity(b.get("day"), b.get("seconds", 0)))
                 if path == "/api/practicas" and method == "GET":
                     return self._json([asdict(p) for p in app.records.practicas()])
                 if path == "/api/practicas" and method == "POST":

@@ -34,13 +34,44 @@ def home(tmp_path):
 
 
 class TestSchedule:
-    def test_intervals(self):
-        assert review.next_state(None, True, "2026-11-01") == (1, "2026-11-04")   # new, remembered: 3 days
-        assert review.next_state(1, True, "2026-11-04") == (2, "2026-11-11")      # then 7
-        assert review.next_state(2, True, "2026-11-11") == (3, "2026-12-02")      # then 21
-        assert review.next_state(3, True, "2026-12-02") == (4, "2027-01-31")      # then every 60
-        assert review.next_state(4, True, "2027-01-31") == (4, "2027-04-01")
-        assert review.next_state(3, False, "2026-12-02") == (0, "2026-12-03")     # forgot: tomorrow
+    def test_first_answer(self):
+        assert review.intervals(None) == {"again": 1, "hard": 1, "good": 3, "easy": 5}
+        assert review.next_state(None, "good", "2026-11-01") == {"step": 1, "interval": 3, "ease": 2.5, "due": "2026-11-04"}
+        assert review.next_state(None, "easy", "2026-11-01")["due"] == "2026-11-06"
+        assert review.next_state(None, "again", "2026-11-01") == {"step": 0, "interval": 1, "ease": 2.3, "due": "2026-11-02"}
+
+    def test_ratings_change_the_next_interval(self):
+        prev = {"step": 1, "interval": 3, "ease": 2.5}
+        nxt = review.intervals(prev)
+        assert nxt == {"again": 1, "hard": 4, "good": 8, "easy": 10}
+        assert nxt["again"] < nxt["hard"] < nxt["good"] < nxt["easy"]
+        easy = review.next_state(prev, "easy", "2026-11-04")
+        assert easy["ease"] == 2.65 and easy["step"] == 2 and easy["due"] == "2026-11-14"
+        hard = review.next_state(prev, "hard", "2026-11-04")
+        assert hard["ease"] == 2.35 and hard["interval"] == 4
+
+    def test_easy_cards_drift_out_hard_ones_stay_close(self):
+        def run(rating, n=5):
+            prev, day = None, "2026-01-01"
+            for _ in range(n):
+                prev = review.next_state(prev, rating, day)
+                day = prev["due"]
+            return prev
+        easy, good, hard = run("easy"), run("good"), run("hard")
+        assert easy["interval"] > good["interval"] > hard["interval"]
+        assert run("hard", 12)["ease"] == review.EASE_MIN  # never below the floor
+        assert run("easy", 12)["interval"] == review.MAX_INTERVAL
+
+    def test_order_holds_at_low_ease(self):
+        for ivl in (1, 2, 5, 40, 300):
+            n = review.intervals({"step": 3, "interval": ivl, "ease": review.EASE_MIN})
+            assert n["again"] <= n["hard"] < n["good"] < n["easy"] <= review.MAX_INTERVAL or n["good"] == review.MAX_INTERVAL
+
+    def test_reviews_saved_before_ratings(self):
+        # the old ladder saved only a step: it carries on from that interval
+        assert review.intervals({"step": 2, "interval": 0, "ease": 2.5})["good"] == 18  # 7 days x 2.5
+        with pytest.raises(ValueError):
+            review.next_state(None, "remembered", "2026-11-01")
 
     def test_streak(self):
         days = {"2026-11-25", "2026-11-26", "2026-11-27"}
@@ -73,21 +104,28 @@ class TestCards:
         app = App(home)
         day = "2026-11-28"
         card = app.review(day)["queue"][0]
-        assert app.answer_review(card["id"], True, day) == {"id": card["id"], "step": 1, "due": "2026-12-01"}
+        assert card["next"] == {"again": 1, "hard": 1, "good": 3, "easy": 5}  # what the buttons say
+        assert app.answer_review(card["id"], "good", day) == {"id": card["id"], "rating": "good", "step": 1, "interval": 3,
+                                                               "ease": 2.5, "due": "2026-12-01"}
         plan = app.review(day)
         assert card["id"] not in [c["id"] for c in plan["queue"]] and plan["done_today"] == 1 and plan["streak"] == 1
         assert app.review("2026-12-01")["queue"][0]["id"] == card["id"]  # due again in 3 days
-        app.answer_review(card["id"], False, "2026-12-01")
-        assert app.records.reviews()[card["id"]]["lapses"] == 1
+        assert app.review("2026-12-01")["queue"][0]["next"]["good"] == 8
+        app.answer_review(card["id"], "again", "2026-12-01")
+        saved = app.records.reviews()[card["id"]]
+        assert saved["lapses"] == 1 and saved["ease"] == 2.3 and saved["due"] == "2026-12-02"
+        assert [e["rating"] for e in app.records.review_log()] == ["good", "again"]
+        with pytest.raises(ValueError):
+            app.answer_review(card["id"], "meh", day)
         with pytest.raises(KeyError):
-            app.answer_review("kp:nope", True, day)
+            app.answer_review("kp:nope", "good", day)
 
     def test_today_stays_the_same_all_day(self, home):
         app = App(home)
         day = "2026-11-28"
         t = app.review(day)["today"]
         assert t["start"] is not None and not t["reviewed_today"]
-        app.answer_review(t["id"], True, day)
+        app.answer_review(t["id"], "easy", day)
         again = app.review(day)["today"]
         assert again["id"] == t["id"] and again["reviewed_today"]
 
@@ -143,7 +181,11 @@ def test_api(home):
         plan = json.loads(call(base, "/api/review?day=2026-11-28")[2])
         assert plan["queue"][0]["kind"] == "practica"
         status, _, body = call(base, "/api/review", "POST", {"card_id": plan["queue"][0]["id"], "remembered": True, "day": "2026-11-28"})
-        assert status == 200 and json.loads(body)["step"] == 1
+        assert status == 200 and json.loads(body)["step"] == 1 and json.loads(body)["rating"] == "good"  # old clients
+        card = json.loads(call(base, "/api/review?day=2026-11-28")[2])["queue"][0]
+        status, _, body = call(base, "/api/review", "POST", {"card_id": card["id"], "rating": "easy", "day": "2026-11-28"})
+        assert status == 200 and json.loads(body)["due"] == "2026-12-03"
+        assert call(base, "/api/review", "POST", {"card_id": card["id"], "rating": "wow", "day": "2026-11-28"})[0] == 400
         assert call(base, "/api/practicas/" + str(pid), "PUT", {"day": "2026-11-27", "items": [
             {"label": "히로", "figure": "giro", "feel": "good"}]})[0] == 200
         plan = json.loads(call(base, "/api/review?day=2026-11-28")[2])
@@ -156,3 +198,19 @@ def test_api(home):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_old_records_db_gets_the_new_columns(tmp_path):
+    import sqlite3
+    db = sqlite3.connect(tmp_path / "r.db")
+    db.executescript("""CREATE TABLE reviews (card_id TEXT PRIMARY KEY, lesson TEXT, step INTEGER NOT NULL, due TEXT NOT NULL,
+                        first_at TEXT NOT NULL, last_at TEXT NOT NULL, lapses INTEGER NOT NULL DEFAULT 0);
+                        CREATE TABLE review_log (id INTEGER PRIMARY KEY AUTOINCREMENT, card_id TEXT NOT NULL, day TEXT NOT NULL,
+                        remembered INTEGER NOT NULL);
+                        INSERT INTO reviews VALUES ('kp:a', 'a', 2, '2026-11-30', '2026-11-01', '2026-11-23', 0);""")
+    db.commit()
+    db.close()
+    r = Records(tmp_path / "r.db")
+    assert r.reviews()["kp:a"]["interval"] == 0 and r.reviews()["kp:a"]["ease"] == 2.5
+    r.save_review("kp:a", lesson="a", day="2026-11-30", rating="good", **review.next_state(r.reviews()["kp:a"], "good", "2026-11-30"))
+    assert r.reviews()["kp:a"]["interval"] == 18

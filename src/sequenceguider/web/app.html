@@ -191,6 +191,12 @@ nav.main .count { font-size: .7rem; font-weight: 800; border-radius: 999px; padd
 .rv-hidden { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; margin-top: 12px; }
 .answer { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .answer button { padding: 12px; font-weight: 700; font-size: 1rem; }
+.answer.four { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.answer.four button { padding: 10px 4px; font-size: .95rem; }
+.answer .r-again { border-color: var(--warn); color: var(--warn); }
+.answer .r-hard { border-color: #b8860b; color: #b8860b; }
+.answer .r-good { background: var(--ok); border-color: var(--ok); color: #fff; }
+.answer .r-easy { background: var(--accent); border-color: var(--accent); color: #fff; }
 .answer .no { border-color: var(--warn); color: var(--warn); }
 .answer .yes { background: var(--ok); border-color: var(--ok); color: #fff; }
 .chip.hot { border-color: var(--warn); color: var(--warn); font-weight: 700; background: none; }
@@ -209,6 +215,34 @@ dialog.wide { width: min(680px, calc(100vw - 32px)); }
 .next { border-left: 3px solid var(--accent); padding: 4px 10px; white-space: pre-wrap; }
 .figpick button.fig { border-radius: 999px; padding: 3px 10px; font-size: .85rem; }
 .figpick button.fig.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* daily goal + streak */
+.bar nav.main { overflow-x: auto; scrollbar-width: none; }
+.streak-chip { margin-left: auto; display:inline-flex; align-items:center; gap: 6px; text-decoration:none; font-weight: 800; font-size: .9rem;
+               border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px 3px 4px; white-space: nowrap; background: var(--card); }
+.streak-chip .ring { --p: 0; width: 22px; height: 22px; border-radius: 50%; display:inline-flex; align-items:center; justify-content:center; font-size: .75rem;
+                     background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+.streak-chip .ring > span { width: 16px; height: 16px; border-radius: 50%; background: var(--card); display:inline-flex; align-items:center; justify-content:center; }
+.streak-chip.met .ring { background: var(--ok); } .streak-chip.met .ring > span { background: var(--ok); color: #fff; }
+.streak-chip.risk { border-color: var(--warn); }
+.goal { display:grid; grid-template-columns: auto 1fr; gap: 6px 16px; align-items: center; margin-bottom: 14px; }
+.goal .flame { font-size: 2rem; line-height: 1; text-align: center; min-width: 64px; }
+.goal .flame b { display:block; font-size: 1.5rem; } .goal .flame .small { display:block; }
+.goal .flame.off { filter: grayscale(1); opacity: .6; }
+.goal .meter { height: 10px; margin: 6px 0; }
+.goal .meter > div { transition: width .4s; }
+.goal.met .meter > div { background: var(--ok); }
+.week { display:flex; gap: 6px; margin-top: 6px; }
+.week .d { flex: 1; text-align: center; font-size: .72rem; color: var(--muted); }
+.week .d i { display:block; height: 22px; border-radius: 6px; margin-bottom: 2px; background: var(--line); font-style: normal; line-height: 22px; font-size: .8rem; }
+.week .d.met i { background: var(--ok); color: #fff; } .week .d.frozen i { background: #7fb4e6; color: #fff; }
+.week .d.today i { outline: 2px solid var(--accent); outline-offset: -2px; background: none; }
+.week .d.today.met i { background: var(--ok); outline: none; }
+.goal-risk { border-left: 3px solid var(--warn); padding: 6px 10px; margin-top: 8px; font-size: .9rem; }
+.goal details { grid-column: 1 / -1; font-size: .88rem; }
+.goal details summary { cursor: pointer; color: var(--muted); }
+.goal details .row { margin-top: 8px; gap: 8px 14px; }
+.goal details select, .goal details input[type=time] { width: auto; }
+@media (max-width: 520px) { .streak-chip { padding-right: 8px; } .streak-chip .lbl { display:none; } }
 /* brand, home, about */
 .brand { display:inline-flex; align-items:center; gap: 7px; }
 .brand .logo { width: 20px; height: 20px; }
@@ -249,6 +283,7 @@ a.btn:hover { border-color: var(--muted); }
   <div class="bar">
     <a class="brand" href="#/"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4z" fill="currentColor"/><path d="M15.6 5.2l3.8-1.1 4.4 15.4-3.8 1.1z" fill="var(--accent)"/></svg>TangoLibrary</a>
     <nav class="main"><a href="#/" data-nav="home">홈</a><a href="#/library" data-nav="library">배우기</a><a href="#/review" data-nav="review">복습<span class="count" id="rv-count" hidden></span></a><a href="#/practica" data-nav="practica">쁘락</a><a href="#/records" data-nav="records">기록</a><a href="#/about" data-nav="about">소개</a></nav>
+    <a class="streak-chip" id="streak-chip" href="#/" title="오늘 목표와 연속 기록" hidden></a>
   </div>
   <div id="lesson-bar"></div>
 </header>
@@ -351,7 +386,7 @@ a.btn:hover { border-color: var(--muted); }
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const view = $('#view'), lessonBar = $('#lesson-bar');
-const state = { lessons: [], checks: {}, sessions: [], jobs: [], categories: [], review: null, practicas: [], figures: [] };
+const state = { lessons: [], checks: {}, sessions: [], jobs: [], categories: [], review: null, practicas: [], figures: [], daily: null };
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
@@ -366,8 +401,11 @@ async function api(path, opts = {}) {
 }
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); }
 async function load() {
-  [state.lessons, state.checks, state.sessions, state.practicas, state.review] = await Promise.all([
-    api('/api/lessons'), api('/api/checks'), api('/api/sessions'), api('/api/practicas'), api('/api/review?day=' + today())]);
+  [state.lessons, state.checks, state.sessions, state.practicas, state.review, state.daily] = await Promise.all([
+    api('/api/lessons'), api('/api/checks'), api('/api/sessions'), api('/api/practicas'), api('/api/review?day=' + today()),
+    api('/api/daily?day=' + today())]);
+  goalChip();
+  if (!reminderTimer) scheduleReminder();
   if (!state.categories.length) [state.categories, state.figures] = await Promise.all([api('/api/categories'), api('/api/figures')]);
   reviewBadge();
 }
@@ -1092,9 +1130,134 @@ function renderRecords() {
   });
 }
 
+// ---------------------------------------------------------------- daily goal, streak, freezes, reminder
+// Study time is counted while the page is in front and the learner is studying: on the review,
+// lesson and home (today's clip) pages, with a video playing or a click/key/scroll in the last minute.
+const activity = (() => {
+  let pending = 0, lastInput = Date.now(), sending = false;
+  const studying = () => { const h = location.hash || '#/';
+    return h === '#/' || h.startsWith('#/review') || h.startsWith('#/lesson/') || h.startsWith('#/practica'); };
+  const playing = () => [...document.querySelectorAll('video, audio')].some(v => !v.paused && !v.ended);
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
+  addEventListener('message', e => { if (String(e.origin).includes('youtube')) lastInput = Date.now(); });  // the YouTube player talks while playing
+  async function flush() {
+    if (sending || pending < 1) return;
+    const seconds = Math.min(300, Math.round(pending)); pending -= seconds; sending = true;
+    const was = state.daily?.met;
+    try {
+      state.daily = await api('/api/activity', { method: 'POST', body: { day: today(), seconds } });
+      goalChip(); refreshGoalPanels();
+      if (!was && state.daily.met) toast(`🔥 오늘 목표 달성! 연속 ${state.daily.streak}일`);
+    } catch (e) { pending += seconds; }
+    sending = false;
+  }
+  setInterval(() => {
+    if (document.visibilityState !== 'visible' || !studying()) return;
+    if (playing() || Date.now() - lastInput < 60000) pending += 5;
+    if (pending >= 30) flush();
+  }, 5000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  return { bump(sec) { pending += sec; flush(); }, flush };
+})();
+
+function goalChip() {
+  const el = $('#streak-chip'), d = state.daily;
+  if (!el || !d) return;
+  const pct = Math.min(100, Math.round(100 * d.minutes / d.goal));
+  el.hidden = false;
+  el.className = 'streak-chip' + (d.met ? ' met' : d.at_risk ? ' risk' : '');
+  el.title = d.met ? `오늘 목표 달성 · 연속 ${d.streak}일` : `오늘 ${fmtMin(d.minutes)}/${d.goal}분 · 연속 ${d.streak}일`;
+  el.innerHTML = `<span class="ring" style="--p:${pct}"><span>${d.met ? '✓' : ''}</span></span>🔥 ${d.streak}<span class="lbl">일</span>`;
+}
+const fmtMin = m => m < 1 ? (m > 0 ? '1분 미만' : '0') : String(Math.floor(m));
+function goalPanel() {
+  const d = state.daily;
+  if (!d) return '';
+  const pct = Math.min(100, Math.round(100 * d.minutes / d.goal));
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const week = d.week.map(w => `<div class="d ${w.state}${w.day === d.day ? ' today' : ''}" title="${w.day} · ${fmtMin(w.minutes)}분">
+      <i>${w.state === 'met' ? '✓' : w.state === 'frozen' ? '🧊' : ''}</i>${DOW[new Date(w.day + 'T00:00').getDay()]}</div>`).join('');
+  const risk = d.at_risk ? `<div class="goal-risk">오늘 ${fmtMin(d.left) === '0' ? '조금' : Math.ceil(d.left) + '분'}만 더 하면 연속 ${d.streak}일이 이어져요.
+      ${d.protected ? `<span class="muted">못 하면 프리즈 1개가 대신 지켜 줘요 (남은 프리즈 ${d.freezes}개).</span>` : '<b>오늘 못 하면 연속 기록이 끊겨요.</b>'}
+      ${state.review?.queue.length ? ` <a href="#/review">복습 ${Math.min(10, state.review.queue.length)}개 하기 →</a>` : ''}</div>` : '';
+  const notify = 'Notification' in window;
+  return `<section class="panel goal${d.met ? ' met' : ''}" data-goal>
+    <div class="flame${d.streak ? '' : ' off'}">🔥<b>${d.streak}</b><span class="small muted">일 연속</span></div>
+    <div>
+      <div class="row between"><b>${d.met ? '오늘 목표 달성 ✓' : `오늘 목표 ${d.goal}분`}</b>
+        <span class="small muted">${fmtMin(d.minutes)} / ${d.goal}분 · 🧊 프리즈 ${d.freezes}개${d.best > d.streak ? ` · 최고 ${d.best}일` : ''}</span></div>
+      <div class="meter"><div style="width:${pct}%"></div></div>
+      <div class="week">${week}</div>
+      ${risk}
+    </div>
+    <details><summary>목표·알림 설정</summary>
+      <div class="row">
+        <label class="row" style="gap:6px">하루 목표 <select data-goal-min>${d.choices.map(m => `<option value="${m}" ${m === d.goal ? 'selected' : ''}>${m}분</option>`).join('')}</select></label>
+        <label class="row" style="gap:6px">알림 시간 <input type="time" data-goal-rem value="${esc(d.reminder)}"></label>
+        ${notify ? `<label class="row" style="gap:6px"><input type="checkbox" data-goal-notify style="width:auto" ${store.get('sg.notify') === '1' && Notification.permission === 'granted' ? 'checked' : ''}>브라우저 알림 받기</label>` : ''}
+      </div>
+      <p class="small muted" style="margin:8px 0 0">복습하기, 레슨 영상 보기, 연습·쁘락 기록이 모두 목표 시간에 들어가요.
+        ${d.freeze_every}일 연속으로 목표를 채울 때마다 프리즈가 1개 생기고(최대 ${d.freeze_max}개), 하루 빠지면 자동으로 쓰여요.
+        알림은 이 화면이 브라우저에 열려 있을 때, 알림 시간까지 목표를 못 채웠으면 한 번 울려요.</p>
+    </details>
+  </section>`;
+}
+function bindGoalPanel(root = view) {
+  root.querySelectorAll('[data-goal-min]').forEach(sel => sel.onchange = async () => {
+    try { state.daily = await api('/api/daily', { method: 'PUT', body: { day: today(), goal: +sel.value } }); goalChip(); refreshGoalPanels(); toast(`하루 목표를 ${sel.value}분으로 바꿨어요`); }
+    catch (e) { toast(e.message); }
+  });
+  root.querySelectorAll('[data-goal-rem]').forEach(inp => inp.onchange = async () => {
+    try { state.daily = await api('/api/daily', { method: 'PUT', body: { day: today(), reminder: inp.value } }); scheduleReminder(); toast(inp.value ? `${inp.value}에 알려 드릴게요` : '알림을 껐어요'); }
+    catch (e) { toast(e.message); }
+  });
+  root.querySelectorAll('[data-goal-notify]').forEach(cb => cb.onchange = async () => {
+    if (cb.checked && Notification.permission !== 'granted') {
+      const p = await Notification.requestPermission().catch(() => 'denied');
+      if (p !== 'granted') { cb.checked = false; toast('브라우저에서 알림이 막혀 있어요'); return; }
+    }
+    store.set('sg.notify', cb.checked ? '1' : '0'); scheduleReminder();
+  });
+}
+function refreshGoalPanels() {
+  document.querySelectorAll('[data-goal]').forEach(el => {
+    if (el.querySelector('details[open]')) return;  // don't close the settings under the learner's hand
+    const t = document.createElement('div'); t.innerHTML = goalPanel(); const fresh = t.firstElementChild;
+    if (fresh) { el.replaceWith(fresh); bindGoalPanel(fresh.parentElement); }
+  });
+}
+let reminderTimer = null;
+function scheduleReminder() {
+  clearTimeout(reminderTimer);
+  const d = state.daily;
+  if (!d?.reminder || !('Notification' in window) || Notification.permission !== 'granted' || store.get('sg.notify') !== '1') return;
+  const [h, m] = d.reminder.split(':').map(Number), at = new Date(); at.setHours(h, m, 0, 0);
+  const key = 'sg.reminded.' + today();
+  if (at <= new Date()) { if (store.get(key)) return; at.setTime(Date.now() + 1000); }
+  reminderTimer = setTimeout(async () => {
+    try { state.daily = await api('/api/daily?day=' + today()); goalChip(); } catch (e) { return; }
+    const s = state.daily;
+    store.set(key, '1');
+    if (s.met) return;
+    const body = s.streak ? `연속 ${s.streak}일이 오늘 끊기기 전에 ${Math.max(1, Math.ceil(s.left))}분만 해 봐요.${s.protected ? ' (프리즈가 남아 있긴 해요)' : ''}`
+                          : `오늘 목표 ${s.goal}분, 복습 몇 장으로 시작해 봐요.`;
+    const n = new Notification('TangoLibrary · 오늘 목표', { body, tag: 'tl-goal' });
+    n.onclick = () => { window.focus(); location.hash = '#/review'; n.close(); };
+  }, at - new Date());
+}
+
 // ---------------------------------------------------------------- review: spaced repetition and today's one sequence
 const TAG_KO = { ...{ correction: '교정', principle: '원리', technique: '테크닉', connection: '연결·아브라소', musicality: '음악성', exercise: '연습법', other: '기타' },
                  figure: '피구라 핵심', practica: '쁘락에서 헷갈림' };
+const RATE = [['again', '다시', '기억 안 났어요: 내일 다시'], ['hard', '어려움', '겨우 떠올렸어요'],
+              ['good', '보통', '떠올렸어요'], ['easy', '쉬움', '바로 떠올렸어요']];
+function fmtGap(d) {
+  if (!d) return '';
+  if (d === 1) return '내일';
+  if (d < 30) return d + '일 뒤';
+  if (d < 365) return Math.round(d / 30) + '달 뒤';
+  return '1년 뒤';
+}
 const FEEL_KO = { good: '😊 잘 됐어요', ok: '🙂 해 봤어요', confusing: '😵 헷갈려요' };
 function reviewBadge() {
   const el = $('#rv-count'), n = state.review ? state.review.queue.length : 0;
@@ -1140,7 +1303,7 @@ function todayPanel(compact) {
   const conf = R.confusions.slice(0, 2);
   if (!t) return `<section class="panel row between" style="margin-bottom:14px"><div><div class="eyebrow">오늘의 복습</div><b>오늘 떠올려 볼 카드가 ${left}개 있어요</b></div>${go}</section>`;
   return `<section class="panel" style="margin-bottom:14px">
-    <div class="row between"><div class="eyebrow">오늘의 한 시퀀스${t.reviewed_today ? ' · 봤어요 ✓' : ''}</div><div class="row small muted">${R.streak ? `연속 ${R.streak}일 · ` : ''}${go}</div></div>
+    <div class="row between"><div class="eyebrow">오늘의 한 시퀀스${t.reviewed_today ? ' · 봤어요 ✓' : ''}</div><div class="row small muted">${go}</div></div>
     <div class="today" style="margin-top:10px">
       <div>${clipHtml(t) || `<div class="notice">영상 구간이 없는 카드예요.</div>`}</div>
       <div>${cardMeta(t)}${pointHtml(t)}
@@ -1161,21 +1324,22 @@ function drawReview() {
   const R = state.review, c = rvQueue[rvIndex];
   const upcoming = Object.entries(R.upcoming).slice(0, 7);
   const footer = `<h2>다가오는 복습</h2><div class="panel small">${upcoming.length ? upcoming.map(([d, n]) => `<span class="chip">${fmtDay(d)} · ${n}개</span>`).join(' ')
-      : '<span class="muted">복습한 카드는 1일 → 3일 → 7일 → 21일 간격으로 다시 나와요. 잊었으면 다음 날 다시.</span>'}
+      : '<span class="muted">복습한 카드는 답한 만큼 간격이 정해져요. 쉬움이면 멀리, 어려움이면 가까이, 다시면 내일.</span>'}
     <div class="muted" style="margin-top:8px">카드 ${R.total_cards}개 중 ${R.learned_cards}개 복습 시작${R.waiting_new ? ` · 새 카드는 하루 5개씩 (남은 ${R.waiting_new}개)` : ''}</div></div>`;
   if (!c) {
-    view.innerHTML = `<main class="rv-card">${todayPanel(true)}
+    view.innerHTML = `<main class="rv-card">${goalPanel()}${todayPanel(true)}
       <div class="panel empty"><p style="font-size:1.3rem; margin:0">${rvDone ? '🎉 오늘 복습 끝!' : R.total_cards ? '오늘은 복습할 카드가 없어요' : '아직 복습할 카드가 없어요'}</p>
-      <p class="muted">${R.total_cards ? `연속 ${R.streak}일째 복습 중이에요.` : '레슨 노트를 만들면 핵심 정리가 복습 카드가 돼요.'}</p>
+      <p class="muted">${R.total_cards ? (state.daily?.met ? `오늘 목표도 채웠어요. 연속 ${state.daily.streak}일!` : '레슨 영상을 조금 더 보면 오늘 목표를 채울 수 있어요.') : '레슨 노트를 만들면 핵심 정리가 복습 카드가 돼요.'}</p>
       ${R.queue.length ? `<button id="rv-more">${Math.min(10, R.queue.length)}개 더 하기</button>` : ''}</div>${footer}</main>`;
     const more = $('#rv-more'); if (more) more.onclick = renderReview;
+    bindGoalPanel();
     return;
   }
   const pct = Math.round(100 * rvIndex / rvQueue.length);
   const prac = c.kind === 'practica';
   const related = prac ? c.figures.flatMap(lessonsWith) : [];
   view.innerHTML = `<main class="rv-card">
-    <div class="row between"><h1 style="margin:0">복습</h1><span class="small muted">${rvIndex + 1} / ${rvQueue.length}${R.streak ? ` · 연속 ${R.streak}일` : ''}</span></div>
+    <div class="row between"><h1 style="margin:0">복습</h1><span class="small muted">${rvIndex + 1} / ${rvQueue.length}</span></div>
     <div class="rv-progress"><div style="width:${pct}%"></div></div>
     <section class="panel">
       ${cardMeta(c)}
@@ -1184,14 +1348,15 @@ function drawReview() {
           ${related.length ? `<div class="small">관련 레슨: ${related.map(l => `<a href="#/lesson/${encodeURIComponent(l.id)}">${esc(l.title)}</a>`).join(', ')}</div>` : ''}`
         : rvShown ? pointHtml(c)
         : `<div class="rv-hidden"><p style="margin:0 0 10px"><b>이 장면의 핵심이 뭐였죠?</b><br><span class="small muted">영상을 보고 먼저 떠올려 본 다음 눌러 보세요</span></p><button class="primary" id="rv-show">핵심 보기</button></div>`}
-      ${prac || rvShown ? `<div class="answer"><button class="no" data-ans="0">가물가물해요<br><span class="small" style="font-weight:400">내일 다시</span></button>
-        <button class="yes" data-ans="1">기억나요<br><span class="small" style="font-weight:400">${(() => { const n = [1, 3, 7, 21, 60][Math.min((c.step ?? 0) + 1, 4)]; return n + '일 뒤'; })()}</span></button></div>
+      ${prac || rvShown ? `<div class="answer four">${RATE.map(([k, label, hint]) => `<button class="r-${k}" data-ans="${k}" title="${hint}">${label}<br><span class="small" style="font-weight:400">${fmtGap((c.next || {})[k])}</span></button>`).join('')}</div>
+        <div class="small muted" style="margin-top:6px; text-align:center">떠올리기 얼마나 쉬웠나요? 쉬운 카드는 점점 멀리, 어려운 카드는 자주 나와요.</div>
         <div class="row" style="margin-top:10px">${lessonLink(c)}</div>` : ''}
     </section>${footer}</main>`;
   const show = $('#rv-show'); if (show) show.onclick = () => { rvShown = true; drawReview(); };
   view.querySelectorAll('[data-ans]').forEach(b => b.onclick = async () => {
     try {
-      await api('/api/review', { method: 'POST', body: { card_id: c.id, remembered: b.dataset.ans === '1', day: today() } });
+      await api('/api/review', { method: 'POST', body: { card_id: c.id, rating: b.dataset.ans, day: today() } });
+      activity.bump(20);  // an answered card counts toward today's goal even without a timer tick
       rvIndex++; rvShown = false; rvDone++;
       state.review.queue = state.review.queue.filter(x => x.id !== c.id); reviewBadge();
       if (rvIndex >= rvQueue.length) { state.review = await api('/api/review?day=' + today()); reviewBadge(); rvQueue = []; rvIndex = 0; }
@@ -1326,6 +1491,7 @@ function renderHome() {
         보고 끝나는 영상이 아니라, 다시 꺼내 연습하는 책장이 됩니다.</p>
       <div class="row"><a class="btn primary" href="#/library/new">＋ 새 레슨 추가</a><a class="btn" href="#/library">내 레슨 보기</a><a class="btn" href="#/about">TangoLibrary 소개</a></div>
     </section>
+    ${goalPanel()}
     ${todayPanel(false)}
     ${L.length ? `<h2>내 도서관</h2>
     <div class="stats">${stats.map(([n, l]) => `<div class="panel stat"><div class="n">${esc(n)}</div><div class="l">${l}</div></div>`).join('')}</div>
@@ -1341,6 +1507,7 @@ function renderHome() {
       <div class="panel step"><span class="num">3</span><h3>연습하고 기록하기</h3><p>체크리스트를 하나씩 채우고, 연습한 시간과 피구라를 남기면 기록 탭에서 쌓인 걸 볼 수 있어요.</p></div>
     </div>
   </main>`;
+  bindGoalPanel();
 }
 
 // ---------------------------------------------------------------- about

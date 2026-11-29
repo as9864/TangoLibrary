@@ -9,10 +9,17 @@ old ones too, has cards without anything being written:
     practica  something marked 헷갈려요 in a practica log, until a later practica
               marks the same thing 잘 됐어요
 
-Only the schedule is stored (records.py `reviews`). A card is reviewed one day
-after it was learned, then 3, 7 and 21 days after that, then every 60 days:
-"기억나요" moves it one step on, "가물가물" sends it back to tomorrow. New cards
-are let in a few a day, so an old library of 30 lessons doesn't land on one day.
+Only the schedule is stored (records.py `reviews`). A card is first reviewed the
+day after it was learned. Each answer is one of four ratings, as in Anki:
+
+    again  다시     forgot: back to tomorrow, and the card gets a little harder
+    hard   어려움   remembered with effort: a short step on (×1.2)
+    good   보통     remembered: the interval grows by the card's ease (2.5 to start)
+    easy   쉬움     effortless: a bigger jump, and the card gets easier
+
+so cards that are easy for this learner drift out to weeks and months, and the
+hard ones keep coming back. New cards are let in a few a day, so an old library
+of 30 lessons doesn't land on one day.
 
 Everything here is plain functions over lists and dicts; web.py wires it to the
 lessons, the records and the API.
@@ -24,7 +31,11 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
-INTERVALS = (1, 3, 7, 21, 60)  # days until the next review, by step
+INTERVALS = (1, 3, 7, 21, 60)  # the old fixed ladder: reviews saved before ratings get their interval from it
+RATINGS = ("again", "hard", "good", "easy")  # 다시 / 어려움 / 보통 / 쉬움
+EASE_START, EASE_MIN, EASE_MAX = 2.5, 1.3, 3.5
+FIRST = {"again": 1, "hard": 1, "good": 3, "easy": 5}  # days, for a card seen for the first time
+MAX_INTERVAL = 365
 NEW_PER_DAY = 5  # new lesson cards let in each day (practica cards always come in)
 QUEUE_SIZE = 10  # cards shown in one sitting; "더 하기" shows the next ones
 RECENT_DAYS = 21  # a 헷갈려요 from a practica this recent pushes related cards to the front
@@ -118,13 +129,39 @@ def practica_cards(practicas: list[dict], figure_names: dict[str, str]) -> list[
     return cards
 
 
-def next_state(step: int | None, remembered: bool, day: str) -> tuple[int, str]:
-    """(step, due) after an answer. A new card is step None."""
-    d = date.fromisoformat(day)
-    if not remembered:
-        return 0, (d + timedelta(days=INTERVALS[0])).isoformat()
-    step = min((step or 0) + 1, len(INTERVALS) - 1)
-    return step, (d + timedelta(days=INTERVALS[step])).isoformat()
+def _interval_of(prev: dict | None) -> int:
+    if not prev:
+        return 0
+    if prev.get("interval"):
+        return int(prev["interval"])
+    return INTERVALS[min(int(prev.get("step") or 0), len(INTERVALS) - 1)]  # saved before ratings
+
+
+def intervals(prev: dict | None) -> dict[str, int]:
+    """Days until the next review for each rating (what the answer buttons show).
+    `prev` is the card's saved review ({step, interval, ease}), None for a new card."""
+    if not prev:
+        return dict(FIRST)
+    ivl, ease = _interval_of(prev), float(prev.get("ease") or EASE_START)
+    good = max(ivl + 1, round(ivl * ease))
+    easy = max(good + 1, round(ivl * ease * 1.3))
+    hard = max(1, min(max(ivl + 1, round(ivl * 1.2)), good - 1))
+    return {k: min(v, MAX_INTERVAL) for k, v in {"again": 1, "hard": hard, "good": good, "easy": easy}.items()}
+
+
+def next_state(prev: dict | None, rating: str, day: str) -> dict:
+    """The card's review after answering `rating` on `day`: {step, interval, ease, due}.
+    step counts the answers in a row that weren't 'again'."""
+    if rating not in RATINGS:
+        raise ValueError(f"평가는 {', '.join(RATINGS)} 중 하나여야 합니다")
+    ease = float((prev or {}).get("ease") or EASE_START)
+    step = int((prev or {}).get("step") or 0)
+    ease += {"again": -0.2, "hard": -0.15, "good": 0.0, "easy": 0.15}[rating]
+    ease = round(min(max(ease, EASE_MIN), EASE_MAX), 2)
+    days = intervals(prev)[rating]
+    step = 0 if rating == "again" else step + 1
+    return {"step": step, "interval": days, "ease": ease,
+            "due": (date.fromisoformat(day) + timedelta(days=days)).isoformat()}
 
 
 def plan(cards: list[dict], reviews: dict[str, dict], log: list[dict], practicas: list[dict], day: str,
@@ -152,7 +189,8 @@ def plan(cards: list[dict], reviews: dict[str, dict], log: list[dict], practicas
             if c["learned"] < day or c["kind"] == "practica":
                 new.append(c)
         elif r["due"] <= day:
-            due.append({**c, "step": r["step"], "due": r["due"], "lapses": r["lapses"]})
+            due.append({**c, "step": r["step"], "due": r["due"], "lapses": r["lapses"], "ease": r.get("ease", EASE_START),
+                        "interval": _interval_of(r), "next": intervals(r)})
     due.sort(key=lambda c: (not boosted(c), c["due"], -c["lapses"]))
     # newest lessons first (what was just learned), in lesson order within one
     new.sort(key=lambda c: (c["lesson"] or "", c["t"] or 0))
@@ -161,7 +199,8 @@ def plan(cards: list[dict], reviews: dict[str, dict], log: list[dict], practicas
     room = max(0, new_per_day - started_today)
     # practica cards always come in; lesson cards up to the day's room, related ones first (sorted above)
     fresh = [c for c in new if c["kind"] == "practica"] + [c for c in new if c["kind"] != "practica"][:room]
-    fresh = [{**c, "step": None, "due": day, "lapses": 0} for c in fresh]
+    fresh = [{**c, "step": None, "due": day, "lapses": 0, "ease": EASE_START, "interval": 0, "next": intervals(None)}
+             for c in fresh]
     # a fresh practica confusion first, then what's due, then new lesson cards
     queue = [c for c in fresh if c["kind"] == "practica"] + due + [c for c in fresh if c["kind"] != "practica"]
     for c in queue:

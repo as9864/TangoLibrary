@@ -38,13 +38,16 @@ CREATE TABLE IF NOT EXISTS reviews (
     due      TEXT NOT NULL,        -- YYYY-MM-DD
     first_at TEXT NOT NULL,        -- YYYY-MM-DD it was first reviewed
     last_at  TEXT NOT NULL,        -- YYYY-MM-DD it was last reviewed
-    lapses   INTEGER NOT NULL DEFAULT 0
+    lapses   INTEGER NOT NULL DEFAULT 0,
+    interval INTEGER NOT NULL DEFAULT 0, -- days until `due` when last answered (0: saved before ratings)
+    ease     REAL NOT NULL DEFAULT 2.5   -- how fast the interval grows (review.py)
 );
 CREATE TABLE IF NOT EXISTS review_log (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     card_id    TEXT NOT NULL,
     day        TEXT NOT NULL,
-    remembered INTEGER NOT NULL
+    remembered INTEGER NOT NULL,
+    rating     TEXT                -- again / hard / good / easy (NULL: saved before ratings)
 );
 CREATE TABLE IF NOT EXISTS daily (
     day     TEXT PRIMARY KEY,      -- the "today's one sequence" picked for that day
@@ -60,6 +63,21 @@ CREATE TABLE IF NOT EXISTS practicas (
     note       TEXT NOT NULL DEFAULT '',
     next_time  TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
+);
+"""
+
+CREATE_DAILY = """
+CREATE TABLE IF NOT EXISTS activity (
+    day     TEXT PRIMARY KEY,      -- YYYY-MM-DD
+    seconds INTEGER NOT NULL       -- time the web page saw the learner study that day (daily.py)
+);
+CREATE TABLE IF NOT EXISTS goals (
+    day     TEXT PRIMARY KEY,      -- the day a daily goal was set; it holds from then on
+    minutes INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
 );
 """
 
@@ -111,12 +129,22 @@ def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+def _add_columns(db: sqlite3.Connection, table: str, columns: dict[str, str]) -> None:
+    """Columns added after a records.db was first made (CREATE TABLE IF NOT EXISTS keeps the old table)."""
+    have = {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}
+    for name, decl in columns.items():
+        if name not in have:
+            db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
+
+
 class Records:
     def __init__(self, path: Path):
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
         with self._db() as db:
-            db.executescript(SCHEMA)
+            db.executescript(SCHEMA + CREATE_DAILY)
+            _add_columns(db, "reviews", {"interval": "INTEGER NOT NULL DEFAULT 0", "ease": "REAL NOT NULL DEFAULT 2.5"})
+            _add_columns(db, "review_log", {"rating": "TEXT"})
 
     def _db(self) -> sqlite3.Connection:
         # one connection per call: the web server handles requests on several threads
@@ -168,22 +196,25 @@ class Records:
     # -- review schedule ------------------------------------------------------
 
     def reviews(self) -> dict[str, dict]:
-        """card id -> {step, due, first_at, last_at, lapses}."""
+        """card id -> {lesson, step, due, first_at, last_at, lapses, interval, ease}."""
+        keys = ("lesson", "step", "due", "first_at", "last_at", "lapses", "interval", "ease")
         with self._db() as db:
-            return {r["card_id"]: {k: r[k] for k in ("lesson", "step", "due", "first_at", "last_at", "lapses")}
-                    for r in db.execute("SELECT * FROM reviews")}
+            return {r["card_id"]: {k: r[k] for k in keys} for r in db.execute("SELECT * FROM reviews")}
 
-    def save_review(self, card_id: str, *, lesson: str | None, step: int, due: str, day: str, remembered: bool) -> None:
+    def save_review(self, card_id: str, *, lesson: str | None, step: int, due: str, day: str, rating: str,
+                    interval: int, ease: float) -> None:
         with self._db() as db:
-            db.execute("INSERT INTO reviews (card_id, lesson, step, due, first_at, last_at, lapses) VALUES (?, ?, ?, ?, ?, ?, ?) "
+            db.execute("INSERT INTO reviews (card_id, lesson, step, due, first_at, last_at, lapses, interval, ease) "
+                       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) "
                        "ON CONFLICT(card_id) DO UPDATE SET step = excluded.step, due = excluded.due, last_at = excluded.last_at, "
-                       "lapses = reviews.lapses + excluded.lapses",
-                       (card_id, lesson, step, due, day, day, 0 if remembered else 1))
-            db.execute("INSERT INTO review_log (card_id, day, remembered) VALUES (?, ?, ?)", (card_id, day, int(remembered)))
+                       "lapses = reviews.lapses + excluded.lapses, interval = excluded.interval, ease = excluded.ease",
+                       (card_id, lesson, step, due, day, day, int(rating == "again"), interval, ease))
+            db.execute("INSERT INTO review_log (card_id, day, remembered, rating) VALUES (?, ?, ?, ?)",
+                       (card_id, day, int(rating != "again"), rating))
 
     def review_log(self) -> list[dict]:
         with self._db() as db:
-            return [dict(r) for r in db.execute("SELECT card_id, day, remembered FROM review_log ORDER BY id")]
+            return [dict(r) for r in db.execute("SELECT card_id, day, remembered, rating FROM review_log ORDER BY id")]
 
     def daily_pick(self, day: str) -> str | None:
         with self._db() as db:
@@ -194,6 +225,51 @@ class Records:
         with self._db() as db:
             db.execute("INSERT INTO daily (day, card_id) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET card_id = excluded.card_id",
                        (day, card_id))
+
+    # -- daily goal -------------------------------------------------------------
+
+    def add_activity(self, day: str, seconds: int) -> int:
+        """Add study time to `day`; returns the day's total seconds."""
+        date.fromisoformat(day)
+        seconds = int(seconds)
+        if not 1 <= seconds <= 300:
+            raise ValueError("한 번에 1초에서 5분까지 더할 수 있습니다")
+        with self._db() as db:
+            db.execute("INSERT INTO activity (day, seconds) VALUES (?, ?) "
+                       "ON CONFLICT(day) DO UPDATE SET seconds = activity.seconds + excluded.seconds", (day, seconds))
+            return db.execute("SELECT seconds FROM activity WHERE day = ?", (day,)).fetchone()["seconds"]
+
+    def minutes_by_day(self) -> dict[str, float]:
+        """day -> minutes learned: study time on the page + practice sessions + practicas."""
+        out: dict[str, float] = {}
+        with self._db() as db:
+            for r in db.execute("SELECT day, seconds FROM activity"):
+                out[r["day"]] = out.get(r["day"], 0) + r["seconds"] / 60
+            for r in db.execute("SELECT day, SUM(minutes) AS m FROM sessions GROUP BY day"):
+                out[r["day"]] = out.get(r["day"], 0) + r["m"]
+            for r in db.execute("SELECT day, SUM(minutes) AS m FROM practicas WHERE minutes IS NOT NULL GROUP BY day"):
+                out[r["day"]] = out.get(r["day"], 0) + r["m"]
+        return out
+
+    def goals(self) -> list[tuple[str, int]]:
+        with self._db() as db:
+            return [(r["day"], r["minutes"]) for r in db.execute("SELECT day, minutes FROM goals ORDER BY day")]
+
+    def set_goal(self, day: str, minutes: int) -> None:
+        date.fromisoformat(day)
+        with self._db() as db:
+            db.execute("INSERT INTO goals (day, minutes) VALUES (?, ?) ON CONFLICT(day) DO UPDATE SET minutes = excluded.minutes",
+                       (day, int(minutes)))
+
+    def setting(self, key: str, default: str | None = None) -> str | None:
+        with self._db() as db:
+            row = db.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        return row["value"] if row else default
+
+    def set_setting(self, key: str, value: str) -> None:
+        with self._db() as db:
+            db.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                       (key, value))
 
     # -- practicas --------------------------------------------------------------
 
@@ -245,4 +321,9 @@ class Records:
     def export(self) -> dict:
         return {"checks": self.checks(), "sessions": [asdict(s) for s in self.sessions()],
                 "reviews": self.reviews(), "review_log": self.review_log(),
-                "practicas": [asdict(p) for p in self.practicas()]}
+                "practicas": [asdict(p) for p in self.practicas()], "goals": self.goals(),
+                "activity": self._activity()}
+
+    def _activity(self) -> dict[str, int]:
+        with self._db() as db:
+            return {r["day"]: r["seconds"] for r in db.execute("SELECT day, seconds FROM activity ORDER BY day")}
